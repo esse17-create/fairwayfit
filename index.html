@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FairwayFit">
+<meta name="theme-color" content="#0d0f12">
+<title>FairwayFit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #0d0f12; --surface: #161a1f; --surface2: #1e242c; --surface3: #252d37;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+  --text: #e8eaed; --text2: #8b9199; --text3: #555f6b;
+  --accent: #4ade80; --accent-dim: rgba(74,222,128,0.12);
+  --gold: #f5c842; --gold-dim: rgba(245,200,66,0.12);
+  --blue: #60a5fa; --blue-dim: rgba(96,165,250,0.12);
+  --coral: #fb7185; --coral-dim: rgba(251,113,133,0.12);
+  --purple: #a78bfa; --purple-dim: rgba(167,139,250,0.12);
+  --r: 12px; --r-lg: 16px;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font: 'DM Sans', system-ui, sans-serif;
+  --nav-h: 72px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+html, body { height: 100%; overflow: hidden; background: var(--bg); }
+body { font-family: var(--font); font-size: 15px; color: var(--text); line-height: 1.6; overscroll-behavior: none; }
+
+/* ── App shell ── */
+.app { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
+
+/* ── Top bar ── */
+.topbar {
+  flex-shrink: 0;
+  padding: calc(var(--safe-top) + 12px) 18px 12px;
+  background: rgba(13,15,18,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  z-index: 50;
+}
+.logo { font-family: var(--font-display); font-size: 22px; letter-spacing: -0.02em; }
+.logo span { color: var(--accent); }
+.topbar-sub { font-size: 12px; color: var(--text3); }
+
+/* ── Scrollable content ── */
+.content-area {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 16px calc(var(--nav-h) + var(--safe-bottom) + 16px);
+}
+
+/* ── Bottom nav ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(13,15,18,0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-around;
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px; padding: 10px 4px 6px;
+  background: transparent; border: none; color: var(--text3);
+  font-family: var(--font); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.03em; text-transform: uppercase; cursor: pointer;
+  transition: color 0.15s; min-width: 44px; min-height: 44px;
+  -webkit-touch-callout: none; user-select: none;
+}
+.nav-btn .nav-icon { font-size: 20px; line-height: 1; transition: transform 0.15s; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn.active .nav-icon { transform: scale(1.1); }
+
+/* ── Panels ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── Section headings ── */
+.section-heading { font-family: var(--font-display); font-size: 26px; color: var(--text); letter-spacing: -0.01em; margin-bottom: 4px; }
+.section-sub { font-size: 13px; color: var(--text3); margin-bottom: 20px; line-height: 1.5; }
+
+/* ── Cards ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 12px; }
+.card-header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; -webkit-user-select: none; min-height: 56px; }
+.card-header:active { background: var(--surface2); }
+.card-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.card-body { padding: 0; }
+.card.open .card-chevron { transform: rotate(180deg); }
+.card-chevron { font-size: 12px; color: var(--text3); transition: transform 0.2s; flex-shrink: 0; margin-left: 8px; }
+
+/* ── Tags ── */
+.tag { font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600; letter-spacing: 0.03em; white-space: nowrap; }
+.tag-lower { background: var(--gold-dim); color: var(--gold); }
+.tag-upper { background: var(--coral-dim); color: var(--coral); }
+.tag-golf { background: var(--accent-dim); color: var(--accent); }
+.tag-core { background: var(--purple-dim); color: var(--purple); }
+.tag-full { background: var(--blue-dim); color: var(--blue); }
+
+/* ── Day selector pills ── */
+.pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+.pill-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-right: 2px; }
+.pill {
+  padding: 8px 16px; border-radius: 24px; border: 1px solid var(--border2);
+  background: transparent; font-family: var(--font); font-size: 13px; font-weight: 600;
+  color: var(--text2); cursor: pointer; transition: all 0.15s;
+  min-height: 44px; display: flex; align-items: center;
+}
+.pill:active { opacity: 0.7; }
+.pill.active { background: var(--accent); border-color: var(--accent); color: #0d0f12; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 12px 18px; border-radius: var(--r); border: 1px solid var(--border2);
+  background: var(--surface2); color: var(--text); font-family: var(--font);
+  font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+  min-height: 48px; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn:active { opacity: 0.75; transform: scale(0.98); }
+.btn-accent { background: var(--accent); color: #0d0f12; border-color: var(--accent); font-weight: 700; }
+.btn-full { width: 100%; }
+.btn-sm { padding: 9px 14px; font-size: 13px; min-height: 40px; }
+
+/* ── Section label ── */
+.section-label { padding: 10px 16px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); border-bottom: 1px solid var(--border); }
+
+/* ── Exercise rows ── */
+.ex-row { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.ex-row:last-child { border-bottom: none; }
+.ex-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.ex-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.ex-target { font-size: 12px; color: var(--text3); margin-bottom: 2px; }
+.ex-note { font-size: 11px; color: var(--text3); font-style: italic; }
+.form-btn {
+  flex-shrink: 0; background: transparent; border: 1px solid var(--border2);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; color: var(--text2);
+  cursor: pointer; font-family: var(--font); font-weight: 500; white-space: nowrap;
+  min-height: 36px;
+}
+.form-btn:active { background: var(--blue-dim); color: var(--blue); }
+
+/* ── Set logging ── */
+.sets-area { margin-top: 10px; }
+.sets-header { display: grid; grid-template-columns: 30px 1fr 1fr 1fr 44px; gap: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 6px; text-align: center; }
+.set-row { display: grid; grid-template-columns: 30px 1fr 1fr 1fr 44px; gap: 6px; align-items: center; margin-bottom: 6px; }
+.set-num { width: 30px; height: 30px; border-radius: 50%; background: var(--surface3); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text3); }
+.set-row.done .set-num { background: var(--accent-dim); color: var(--accent); }
+.set-input {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 4px; color: var(--text); font-family: var(--font); font-size: 14px;
+  text-align: center; width: 100%; outline: none; min-height: 40px;
+  -webkit-appearance: none; appearance: none;
+}
+.set-input:focus { border-color: var(--accent); }
+.done-btn {
+  width: 44px; height: 40px; border-radius: 8px; border: 1px solid var(--border2);
+  background: var(--surface2); color: var(--text3); font-size: 16px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.done-btn:active { transform: scale(0.94); }
+.set-row.done .done-btn { background: var(--accent); border-color: var(--accent); color: #0d0f12; }
+.add-set-btn {
+  background: transparent; border: 1px dashed var(--border2); border-radius: 8px;
+  padding: 10px; color: var(--text3); font-family: var(--font); font-size: 13px;
+  cursor: pointer; width: 100%; margin-top: 4px; min-height: 44px;
+}
+.add-set-btn:active { background: var(--accent-dim); color: var(--accent); }
+
+/* ── Notes textarea ── */
+.notes-area { padding: 12px 16px; border-top: 1px solid var(--border); }
+.notes-area label { font-size: 11px; color: var(--text3); display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.07em; }
+.notes-area textarea {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 10px 12px; color: var(--text);
+  font-family: var(--font); font-size: 14px; resize: none; height: 72px;
+  outline: none; -webkit-appearance: none;
+}
+.notes-area textarea:focus { border-color: var(--accent); }
+
+/* ── Summary chips ── */
+.chips-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 18px; }
+.chip { background: var(--surface2); border-radius: var(--r); padding: 10px 12px; }
+.chip-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; }
+.chip-val { font-size: 20px; font-weight: 700; color: var(--text); line-height: 1.1; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+  z-index: 200; display: flex; align-items: flex-end;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface); border-radius: 20px 20px 0 0;
+  width: 100%; max-height: 88vh; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  transform: translateY(30px); transition: transform 0.25s ease;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-handle { width: 40px; height: 4px; background: var(--border2); border-radius: 2px; margin: 0 auto 18px; }
+.modal-cat { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.modal-title { font-family: var(--font-display); font-size: 24px; color: var(--text); line-height: 1.2; margin-bottom: 18px; }
+.modal-section { margin-bottom: 18px; }
+.modal-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 8px; }
+.why-text { font-size: 14px; color: var(--text2); line-height: 1.7; }
+.cue-box { background: var(--accent-dim); border: 1px solid rgba(74,222,128,0.2); border-radius: var(--r); padding: 12px 14px; }
+.cue-box p { font-size: 14px; color: var(--accent); font-style: italic; line-height: 1.6; }
+.steps-list { display: flex; flex-direction: column; gap: 10px; }
+.step-item { display: flex; gap: 12px; align-items: flex-start; }
+.step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--surface3); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text3); flex-shrink: 0; margin-top: 2px; }
+.step-text { font-size: 14px; color: var(--text2); line-height: 1.6; }
+.yt-link { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r); text-decoration: none; color: var(--text); min-height: 56px; }
+.yt-link:active { background: var(--coral-dim); }
+.yt-icon { font-size: 24px; }
+.yt-text { font-size: 14px; font-weight: 600; }
+.yt-sub { font-size: 12px; color: var(--text3); }
+.modal-close { width: 100%; margin-top: 8px; }
+
+/* ── Library ── */
+.lib-grid { display: flex; flex-direction: column; gap: 10px; }
+.lib-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; cursor: pointer; min-height: 80px; }
+.lib-card:active { background: var(--surface2); border-color: var(--border2); }
+.lib-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+.lib-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.lib-why { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+/* ── Filter row ── */
+.filter-row { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-btn { flex-shrink: 0; background: transparent; border: 1px solid var(--border); border-radius: 24px; padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--text2); cursor: pointer; font-family: var(--font); min-height: 40px; white-space: nowrap; }
+.filter-btn:active { opacity: 0.7; }
+.filter-btn.active { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+
+/* ── Principles ── */
+.principle-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px; margin-bottom: 10px; }
+.p-num { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.p-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.p-body { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+/* ── Log ── */
+.log-entry { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 10px; }
+.log-entry-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.log-date { font-size: 14px; font-weight: 700; color: var(--text); }
+.log-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.log-del { background: transparent; border: none; color: var(--text3); font-size: 22px; cursor: pointer; padding: 4px 8px; min-height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; }
+.log-ex-name { font-size: 13px; font-weight: 600; color: var(--text2); }
+.log-sets-inline { font-size: 12px; color: var(--text3); }
+
+/* ── Calories ── */
+.cal-entry { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cal-entry-type { font-size: 14px; font-weight: 600; color: var(--text); }
+.cal-entry-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.cal-kcal { font-size: 22px; font-weight: 700; color: var(--accent); }
+.cal-del { background: transparent; border: none; color: var(--text3); font-size: 22px; cursor: pointer; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+
+/* ── Nutrition ── */
+.nutr-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); margin-bottom: 10px; overflow: hidden; }
+.nutr-header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; min-height: 56px; }
+.nutr-header:active { background: var(--surface2); }
+.nutr-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.nutr-chevron { font-size: 12px; color: var(--text3); transition: transform 0.2s; flex-shrink: 0; margin-left: 8px; }
+.nutr-section.open .nutr-chevron { transform: rotate(180deg); }
+.nutr-body { padding: 14px 16px; display: none; border-top: 1px solid var(--border); }
+.nutr-section.open .nutr-body { display: block; }
+.nutr-section-tag { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600; }
+.macro-bar { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin: 10px 0; }
+.macro-chip { background: var(--surface2); border-radius: var(--r); padding: 8px; text-align: center; }
+.macro-chip-label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; }
+.macro-chip-val { font-size: 14px; font-weight: 700; }
+.meal-card { background: var(--surface2); border-radius: var(--r); padding: 12px; margin-bottom: 8px; }
+.meal-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.meal-desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.meal-macros { font-size: 11px; color: var(--text3); margin-top: 6px; }
+.food-item { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+.food-item:last-child { border-bottom: none; }
+.food-name { font-size: 13px; color: var(--text2); }
+.food-amount { font-size: 12px; color: var(--text3); text-align: right; }
+.tip-box { background: var(--gold-dim); border: 1px solid rgba(245,200,66,0.2); border-radius: var(--r); padding: 12px; margin-top: 8px; }
+.tip-box p { font-size: 13px; color: var(--gold); line-height: 1.6; }
+
+/* ── Recipe ── */
+.recipe-result-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 12px; }
+.recipe-result-name { font-family: var(--font-display); font-size: 20px; color: var(--text); }
+.recipe-macro-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; padding: 12px; border-bottom: 1px solid var(--border); }
+.recipe-macro-chip { background: var(--surface2); border-radius: var(--r); padding: 8px; text-align: center; }
+.recipe-macro-label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+.recipe-macro-val { font-size: 16px; font-weight: 700; }
+.recipe-ing-row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+.recipe-ing-row:last-child { border-bottom: none; }
+.recipe-ing-name { font-size: 13px; color: var(--text2); }
+.recipe-ing-macros { font-size: 11px; color: var(--text3); text-align: right; white-space: nowrap; }
+.saved-recipe-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 8px; }
+.saved-recipe-card:active { background: var(--surface2); }
+.saved-recipe-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.saved-recipe-kcal { font-size: 16px; font-weight: 700; color: var(--accent); }
+.loading-pulse { display: flex; gap: 6px; align-items: center; justify-content: center; padding: 36px; color: var(--text3); font-size: 14px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100%{opacity:0.2;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+
+/* ── Export ── */
+.export-step { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.export-step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-dim); color: var(--accent); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.export-step-text { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+/* ── Form inputs ── */
+select, input[type="number"], input[type="date"] {
+  background: var(--surface2); border: 1px solid var(--border2); color: var(--text);
+  padding: 12px 14px; border-radius: var(--r); font-family: var(--font);
+  font-size: 15px; width: 100%; outline: none; min-height: 48px;
+  -webkit-appearance: none; appearance: none; color-scheme: dark;
+}
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555f6b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+textarea { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 14px; color: var(--text); font-family: var(--font); font-size: 14px; width: 100%; outline: none; resize: none; -webkit-appearance: none; line-height: 1.6; }
+textarea:focus, select:focus, input:focus { border-color: var(--accent); }
+label.field-label { font-size: 12px; color: var(--text3); display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.07em; }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px); left: 50%; transform: translateX(-50%) translateY(10px); background: var(--accent); color: #0d0f12; padding: 12px 22px; border-radius: 24px; font-size: 14px; font-weight: 700; z-index: 300; opacity: 0; pointer-events: none; transition: all 0.3s; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Empty state ── */
+.empty { text-align: center; padding: 60px 20px; color: var(--text3); font-size: 14px; }
+.empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+
+/* ── Session bar ── */
+.session-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.session-bar input[type="date"] { flex: 1; min-width: 140px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div>
+      <div class="logo">Fairway<span>Fit</span></div>
+    </div>
+    <div class="topbar-sub" id="topbar-sub">Pre-season · 4 days/week</div>
+  </div>
+
+  <!-- Content -->
+  <div class="content-area" id="content-area">
+
+    <!-- SCHEDULE -->
+    <div id="panel-schedule" class="panel active">
+      <div class="pill-row">
+        <span class="pill-label">Days/wk</span>
+        <button class="pill" onclick="setDays(2,this)">2</button>
+        <button class="pill" onclick="setDays(3,this)">3</button>
+        <button class="pill active" onclick="setDays(4,this)">4</button>
+        <button class="pill" onclick="setDays(5,this)">5</button>
+        <button class="pill" onclick="setDays(6,this)">6</button>
+      </div>
+      <div class="session-bar">
+        <input type="date" id="session-date">
+        <button class="btn btn-accent" onclick="saveSession()" style="flex-shrink:0;">💾 Save</button>
+      </div>
+      <div id="schedule-grid"></div>
+    </div>
+
+    <!-- LIBRARY -->
+    <div id="panel-library" class="panel">
+      <div class="section-heading">Exercise library</div>
+      <div class="section-sub">Tap any exercise for form cues, steps and a video link.</div>
+      <div class="filter-row" id="lib-filters"></div>
+      <div class="lib-grid" id="lib-grid"></div>
+    </div>
+
+    <!-- PRINCIPLES -->
+    <div id="panel-principles" class="panel">
+      <div class="section-heading">Training principles</div>
+      <div class="section-sub">The science behind your programme.</div>
+      <div id="principles-list"></div>
+    </div>
+
+    <!-- LOG -->
+    <div id="panel-log" class="panel">
+      <div class="section-heading">Workout log</div>
+      <div class="chips-row" id="log-chips"></div>
+      <div id="log-list"></div>
+    </div>
+
+    <!-- CALORIES -->
+    <div id="panel-calories" class="panel">
+      <div class="section-heading">Calories</div>
+      <div class="chips-row" id="cal-chips"></div>
+      <div class="card" style="padding:16px;margin-bottom:16px;">
+        <label class="field-label">Session type</label>
+        <select id="cal-session-type" style="margin-bottom:12px;" onchange="updateCalEstimate()">
+          <option value="lower">Lower body strength</option>
+          <option value="upper">Upper body strength</option>
+          <option value="full">Full body</option>
+          <option value="golf_power">Golf power + mobility</option>
+          <option value="arms_core">Arms + core</option>
+          <option value="golf_round">Golf round (18 holes, walking)</option>
+          <option value="golf_9">Golf round (9 holes, walking)</option>
+        </select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div>
+            <label class="field-label">Duration (min)</label>
+            <input type="number" id="cal-duration" value="60" min="10" max="180" oninput="updateCalEstimate()">
+          </div>
+          <div>
+            <label class="field-label">Intensity</label>
+            <select id="cal-intensity" onchange="updateCalEstimate()">
+              <option value="0.85">Light</option>
+              <option value="1.0" selected>Moderate</option>
+              <option value="1.2">Hard</option>
+            </select>
+          </div>
+        </div>
+        <div style="background:var(--accent-dim);border:1px solid rgba(74,222,128,0.2);border-radius:var(--r);padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:14px;color:var(--text2);">Estimated burn</span>
+          <span id="cal-estimate-val" style="font-size:26px;font-weight:700;color:var(--accent);">— kcal</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0;">
+          <div>
+            <label class="field-label">Date</label>
+            <input type="date" id="cal-date">
+          </div>
+        </div>
+        <button class="btn btn-accent btn-full" style="margin-top:12px;" onclick="logCalories()">Log session</button>
+      </div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:10px;">Your daily targets</div>
+      <div id="cal-targets"></div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin:16px 0 10px;">Recent sessions</div>
+      <div id="cal-log-list"></div>
+    </div>
+
+    <!-- NUTRITION -->
+    <div id="panel-nutrition" class="panel">
+      <div class="section-heading">Nutrition guide</div>
+      <div class="section-sub">79.5 kg · 180 cm · 21 yrs · active male</div>
+      <div class="macro-bar" style="margin-bottom:20px;">
+        <div class="macro-chip"><div class="macro-chip-label">Calories</div><div class="macro-chip-val" style="color:var(--accent);">2,800+</div></div>
+        <div class="macro-chip"><div class="macro-chip-label">Protein</div><div class="macro-chip-val" style="color:var(--coral);">159g+</div></div>
+        <div class="macro-chip"><div class="macro-chip-label">Carbs</div><div class="macro-chip-val" style="color:var(--blue);">310g+</div></div>
+        <div class="macro-chip"><div class="macro-chip-label">Fat</div><div class="macro-chip-val" style="color:var(--gold);">70g+</div></div>
+      </div>
+      <div id="nutrition-sections"></div>
+    </div>
+
+    <!-- RECIPES -->
+    <div id="panel-recipes" class="panel">
+      <div class="section-heading">Recipe analyser</div>
+      <div class="section-sub">Paste any recipe to get an AI-powered calorie and macro breakdown per portion.</div>
+      <div class="card" style="padding:16px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <label class="field-label" style="margin:0;">Your recipe</label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label class="field-label" style="margin:0;">Portions:</label>
+            <input type="number" id="recipe-portions" value="4" min="1" max="20" style="width:70px;">
+          </div>
+        </div>
+        <textarea id="recipe-input" rows="7" placeholder="Paste a recipe here — just the ingredients list is enough. E.g.:&#10;&#10;Chicken rice bowl (4 servings)&#10;600g chicken breast&#10;300g basmati rice (dry)&#10;2 tbsp olive oil&#10;200g broccoli&#10;1 avocado"></textarea>
+        <button class="btn btn-accent btn-full" style="margin-top:12px;" onclick="analyseRecipe()" id="analyse-btn">Analyse recipe</button>
+      </div>
+      <div id="recipe-result"></div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:10px;" id="saved-recipes-heading">Saved recipes</div>
+      <div id="saved-recipes-list"></div>
+    </div>
+
+    <!-- SHARE -->
+    <div id="panel-export" class="panel">
+      <div class="section-heading">Share with Claude</div>
+      <div class="section-sub">Export your full workout history to paste into Claude for a progress review.</div>
+      <div class="card" style="padding:16px;margin-bottom:16px;">
+        <div class="export-step"><div class="export-step-num">1</div><div class="export-step-text">Tap <strong style="color:var(--text)">Generate report</strong> — builds a full summary of all your sessions.</div></div>
+        <div class="export-step"><div class="export-step-num">2</div><div class="export-step-text">Tap <strong style="color:var(--text)">Copy to clipboard</strong>.</div></div>
+        <div class="export-step" style="margin-bottom:16px;"><div class="export-step-num">3</div><div class="export-step-text">Open Claude, paste, and ask: <em style="color:var(--text3);">"Here's my workout log, can you analyse my progress?"</em></div></div>
+        <button class="btn btn-accent btn-full" onclick="generateExport()" style="margin-bottom:10px;">Generate report</button>
+        <button class="btn btn-full" onclick="copyExport()" id="copy-btn">Copy to clipboard</button>
+      </div>
+      <div id="export-output" style="display:none;">
+        <textarea id="export-text" readonly rows="12" style="font-size:12px;line-height:1.7;color:var(--text2);"></textarea>
+      </div>
+    </div>
+
+  </div><!-- end content-area -->
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showPanel('schedule',this)"><span class="nav-icon">📋</span>Schedule</button>
+    <button class="nav-btn" onclick="showPanel('library',this)"><span class="nav-icon">📖</span>Library</button>
+    <button class="nav-btn" onclick="showPanel('log',this)"><span class="nav-icon">📊</span>Log</button>
+    <button class="nav-btn" onclick="showPanel('calories',this)"><span class="nav-icon">🔥</span>Calories</button>
+    <button class="nav-btn" onclick="showPanel('nutrition',this)"><span class="nav-icon">🥗</span>Nutrition</button>
+    <button class="nav-btn" onclick="showPanel('recipes',this)"><span class="nav-icon">👨‍🍳</span>Recipes</button>
+    <button class="nav-btn" onclick="showPanel('export',this)"><span class="nav-icon">↗</span>Share</button>
+  </nav>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal-inner">
+    <div class="modal-handle"></div>
+    <div class="modal-cat" id="m-cat"></div>
+    <div class="modal-title" id="m-title"></div>
+    <div id="m-body"></div>
+    <button class="btn btn-full modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+const EXERCISES = [
+  {
+    id:'nordic', cat:'ACL prehab', catColor:'#4ade80', name:'Nordic hamstring curl',
+    target:'3 × 5–6 reps', note:'Eccentric — control the descent',
+    why:'Eccentric hamstring loading is the gold-standard for reducing ACL re-injury risk (Petersen et al., AJSM 2011). Builds the hamstring\'s capacity to decelerate the knee under load.',
+    cue:'Control the descent over 3–5 seconds. Use hands to push off the floor at the bottom.',
+    steps:['Kneel on a pad, feet anchored under a barbell or by a partner.','Arms crossed on chest or behind head.','Keeping hips locked and straight, slowly lower your torso toward the floor.','Descend as far as possible with control — 3 to 5 seconds down.','Push off the floor with hands if needed, then use hamstrings to reverse.',`Focus on the eccentric (lowering) — that's where the adaptation happens.`],
+    yt:'https://www.youtube.com/watch?v=Ynws6bxbrIE', ytLabel:'Nordic Hamstring Curl — technique guide'
+  },
+  {
+    id:'copenhagen', cat:'ACL prehab', catColor:'#4ade80', name:'Copenhagen plank',
+    target:'3 × 15–20 sec each side', note:'Hip adductor — medial knee support',
+    why:'Strengthens hip adductors, key stabilisers of the medial knee. Shown to reduce adductor and ACL injury risk alongside Nordic curls.',
+    cue:'Hips square to the floor — don\'t let them rotate open or drop.',
+    steps:['Lie on your side. Rest the top foot on a bench, bottom leg hanging free.','Lift your hips so your body forms a straight line — support on forearm.','Hold the position. Keep hips square, don\'t rotate.','For progression: raise and lower the bottom leg during the hold.','Start with 10–15 sec, build to 30 sec each side.'],
+    yt:'https://www.youtube.com/watch?v=TOkNWRTqkbE', ytLabel:'Copenhagen plank — form guide'
+  },
+  {
+    id:'deadbug', cat:'Lumbar / core', catColor:'#60a5fa', name:'Dead bug',
+    target:'3 × 10 each side', note:'McGill Big 3 — lumbar safe bracing',
+    why:'Part of McGill\'s "Big 3" — trains anti-extension core stability with zero lumbar flexion load. Safe for disc injuries and proven effective for lower back pain prevention.',
+    cue:'Press your lower back flat to the floor throughout. Do not let it arch up.',
+    steps:['Lie on your back. Arms straight toward ceiling, knees bent at 90° in the air.','Brace your core — press lower back firmly into the floor.','Simultaneously lower one arm overhead and the opposite leg toward the floor.','Keep lower back pressed down. Stop before it lifts.','Return and repeat on the other side. Breathe continuously.'],
+    yt:'https://www.youtube.com/watch?v=4XLEnwUr1d8', ytLabel:'Dead bug — Stuart McGill technique'
+  },
+  {
+    id:'trapbar', cat:'Lumbar / core', catColor:'#60a5fa', name:'Trap bar deadlift',
+    target:'4 × 5 reps @ 77–85%', note:'Spine-neutral primary hinge pattern',
+    why:'Reduces lumbar moment arm by ~8% vs straight bar (Swinton et al., JSCR 2011) while building maximal posterior chain strength. Ideal for disc injury history.',
+    cue:'Hinge at the hips first, brace hard before the bar leaves the floor — chest tall throughout.',
+    steps:['Stand in the centre of the trap bar, feet hip-width apart.','Hinge at the hips, grip the handles — keep chest up, neutral spine.','Big breath in, brace the core (360° pressure), engage lats by trying to "bend the bar".','Drive the floor away — legs and hips extend simultaneously.','Lock out at the top. Control the descent — same position in reverse.'],
+    yt:'https://www.youtube.com/watch?v=mNFNpPePxOU', ytLabel:'Trap bar deadlift — technique breakdown'
+  },
+  {
+    id:'rdl', cat:'Lumbar / core', catColor:'#60a5fa', name:'Romanian deadlift',
+    target:'4 × 8–10 reps', note:'Hamstring + glute — neutral spine hinge',
+    why:'Hip hinge with continuous hamstring/glute tension — one of the best posterior chain hypertrophy exercises. Disc-safe when performed with a braced neutral spine.',
+    cue:'Feel the stretch at the bottom — don\'t lose your spinal position chasing range.',
+    steps:['Stand with bar at hips (or DBs in hands), feet hip-width.','Hinge at the hips — push your hips BACK, not down.','Lower the bar/DBs down the legs, keeping them close.','Stop when you feel a strong hamstring stretch (usually mid-shin).','Drive hips forward to return. Squeeze glutes at the top.'],
+    yt:'https://www.youtube.com/watch?v=hCDzSR6bW10', ytLabel:'Romanian deadlift — form guide'
+  },
+  {
+    id:'hammer', cat:'Wrist health', catColor:'#f5c842', name:'Hammer curl',
+    target:'3 × 12 reps', note:'Neutral wrist — brachioradialis emphasis',
+    why:'Brachioradialis-dominant curl in wrist-neutral position. Builds arm size without radial/ulnar deviation stress on loose joints.',
+    cue:'Thumbs-up position throughout. Zero wrist flexion or extension.',
+    steps:['Hold dumbbells with a neutral grip (thumbs up / hammer grip).','Stand tall, elbows at sides.','Curl the weight by bending the elbow — keep wrist perfectly neutral.','Squeeze at the top, lower under control over 2 seconds.','No swinging — initiate with the forearm, not the shoulder.'],
+    yt:'https://www.youtube.com/watch?v=TwD-YGVP4Bk', ytLabel:'Hammer curl — proper form'
+  },
+  {
+    id:'pullApart', cat:'Wrist health', catColor:'#f5c842', name:'Band pull-apart',
+    target:'3 × 20 reps', note:'Rear delt + rotator cuff — wrist-load-free',
+    why:'Strengthens rear deltoids and external rotators with zero wrist compressive load. Essential prehab for hypermobile joints and heavy bench press programmes.',
+    cue:'Pull to chest height, squeeze shoulder blades together at the end range.',
+    steps:['Hold a resistance band at shoulder width in front of you, arms straight.','Pull the band apart by driving elbows back — think "try to touch elbows behind you".','Squeeze the shoulder blades hard at end range for 1 second.','Slowly return — controlled. The band should stay taut throughout.','Keep arms at chest height — not drifting up or down.'],
+    yt:'https://www.youtube.com/watch?v=R_8GaTUFhSM', ytLabel:'Band pull-apart — shoulder health guide'
+  },
+  {
+    id:'medball', cat:'Golf power', catColor:'#a78bfa', name:'Med ball rotational throw',
+    target:'4 × 6 each side', note:'Direct swing power transfer — SSC training',
+    why:'Most sport-specific power exercise for golf. Trains the stretch-shortening cycle in the transverse plane — directly linked to clubhead speed gains (Fletcher & Hartwell, JSCR 2004).',
+    cue:'Lead with the hips, let the torso and arms follow — replicate your actual swing tempo.',
+    steps:['Stand side-on to a solid wall, 1–1.5 m away, holding a 4–6kg medicine ball.','Wind up — rotate away from the wall, loading the trail hip and glute.','Explosively unwind: hips first, then torso, then arms.','Release the ball into the wall at about chest-hip height.','Catch the rebound, control it, reset. Max intent every rep.'],
+    yt:'https://www.youtube.com/watch?v=J4HdoUmGFvM', ytLabel:'Med ball rotational throw — golf power training'
+  },
+  {
+    id:'woodchop', cat:'Golf power', catColor:'#a78bfa', name:'Cable woodchop (low-to-high)',
+    target:'3 × 10 each side', note:'Golf swing kinematic pattern',
+    why:'Mimics the golf swing\'s kinematic sequence — hips-torso-arms — under load, without spinal compression. Strengthens the diagonal power pattern.',
+    cue:'Rotate on the back heel. Keep arms relatively straight. Hips initiate, arms follow.',
+    steps:['Set cable to the lowest pulley. Stand side-on, handle in both hands.','Start position: handle near the outside of the trail hip.','Rotate toward the cable — load the hip.','Explosively rotate through, pulling the cable up and across your body.','Follow through to opposite shoulder height. Hips lead.'],
+    yt:'https://www.youtube.com/watch?v=JKjNvJZBMIc', ytLabel:'Cable woodchop — golf-specific training'
+  },
+  {
+    id:'9090', cat:'Golf mobility', catColor:'#a78bfa', name:'90/90 hip switch',
+    target:'2 min each side', note:'Hip internal rotation — backswing mobility',
+    why:'Hip internal rotation is the #1 mobility limiter in amateur golfers. Improving it directly increases backswing width and reduces compensatory lumbar stress.',
+    cue:'Sit tall, rotate slowly — feel the stretch, not pain. Breathe into the restriction.',
+    steps:['Sit on the floor with both knees bent at 90°, one shin in front, one to the side.','Front leg: work on internal rotation of that hip.','Back leg: work on external rotation.','Sit up tall. Lean gently over the front shin for a deeper stretch.','Switch sides by lifting the knees and rotating — 5–8 smooth transitions.'],
+    yt:'https://www.youtube.com/watch?v=7x55j5U8yok', ytLabel:'90/90 hip mobility — full guide'
+  },
+  {
+    id:'thoracic', cat:'Golf mobility', catColor:'#a78bfa', name:'Thoracic rotation (foam roller)',
+    target:'2 × 10 each side', note:'T-spine rotation — critical for shoulder turn',
+    why:'T-spine rotation is essential for the full shoulder turn in golf. Restricted thoracic mobility forces lumbar compensation, increasing disc injury risk.',
+    cue:'Arms crossed, rotate toward the ceiling — 10 reps each side. Breathe out on the rotation.',
+    steps:['Sit on the floor, foam roller perpendicular to your spine at mid-back.','Cross arms over chest or place hands behind your head.','Let your upper back extend over the roller — gentle extension first.','Rotate your upper body to one side — keep hips forward.','Breathe out as you rotate, looking over the shoulder. Hold 1–2 sec.'],
+    yt:'https://www.youtube.com/watch?v=E4-lGJlHMB4', ytLabel:'Thoracic rotation mobility — golf guide'
+  },
+  {
+    id:'bss', cat:'Leg strength', catColor:'#fb7185', name:'Bulgarian split squat',
+    target:'4 × 8 each side', note:'ACL-friendly unilateral quad + glute',
+    why:'Unilateral quad + glute loading with lower ACL shear forces than bilateral back squat. High hypertrophy stimulus via long muscle length. Excellent for knee stability.',
+    cue:'Front shin vertical. Knee tracks over the second toe. Don\'t let the knee cave in.',
+    steps:['Place rear foot on a bench or box, front foot stepped well forward.','Hold dumbbells at sides or a barbell across upper back.','Lower straight down — front shin stays vertical.','Front knee tracks the second toe throughout — don\'t let it cave.','Drive through the front heel to stand. Squeeze glute at the top.'],
+    yt:'https://www.youtube.com/watch?v=2C-uNgKwPLE', ytLabel:'Bulgarian split squat — complete guide'
+  },
+  {
+    id:'inclinedb', cat:'Upper body', catColor:'#fb7185', name:'Incline DB press',
+    target:'4 × 8–10 reps', note:'Upper chest — neutral wrist path',
+    why:'Upper chest emphasis with a natural semi-neutral wrist path — reduces wrist stress vs. barbell. Incline angle reduces shoulder impingement risk vs. flat press.',
+    cue:'Lower slowly — elbows at roughly 45° from your torso. Don\'t flare elbows wide.',
+    steps:['Set bench to 30–45°. Sit with dumbbells on knees, kick them up to start position.','Dumbbells at chest level, elbows ~45° from torso — not directly out to sides.','Press up and slightly inward — the dumbbells come closer at the top.','Lower under control — 2–3 seconds down. Full range of motion.','Keep shoulder blades retracted and depressed throughout.'],
+    yt:'https://www.youtube.com/watch?v=0G2_XV7slIg', ytLabel:'Incline dumbbell press — form guide'
+  },
+  {
+    id:'facepull', cat:'Upper body', catColor:'#fb7185', name:'Face pull (cable)',
+    target:'3 × 15 reps', note:'Rear delt + external rotators — posture & shoulder health',
+    why:'Strengthens external rotators and rear deltoids — critical for shoulder health in pressing-heavy programmes and for maintaining posture during the golf swing.',
+    cue:'Pull to face level. Elbows high. Externally rotate at the end — hands finish behind head level.',
+    steps:['Set cable to head height with a rope attachment.','Grip both ends of the rope, palms facing down. Step back.','Pull toward your face — elbows high, flaring out to the sides.','At the end range, externally rotate so hands finish near your ears.','Slowly return. Don\'t let the weight yank you forward.'],
+    yt:'https://www.youtube.com/watch?v=rep-qVOkqgk', ytLabel:'Face pull — Jeff Nippard technique guide'
+  },
+  {
+    id:'pallof', cat:'Golf power', catColor:'#a78bfa', name:'Pallof press',
+    target:'3 × 12 each side', note:'Anti-rotation core stability',
+    why:'Trains the core\'s anti-rotation function under load — directly transferable to maintaining spine angle and resisting lateral sway through the golf swing.',
+    cue:'Resist the pull of the cable at all times. Core stays braced — don\'t let hips rotate.',
+    steps:['Set cable at mid-chest height. Stand side-on to the machine.','Hold the handle at your sternum with both hands. Feet shoulder-width, slight knee bend.','Press the handle straight out in front — resist the rotational pull.','Hold 2 seconds extended, then return to chest. Do not let the cable pull you.','Keep hips and shoulders square throughout.'],
+    yt:'https://www.youtube.com/watch?v=AH_QZLm_0-s', ytLabel:'Pallof press — anti-rotation core training'
+  },
+  {
+    id:'sldl', cat:'Golf power', catColor:'#a78bfa', name:'Single-leg KB deadlift',
+    target:'3 × 8 each side', note:'Balance + proprioception — ACL + ankle stability',
+    why:'Builds single-leg balance and proprioception critical for the golf stance and transfer. Also strengthens the posterior chain and hip stabilisers in a golf-relevant position.',
+    cue:'Keep the back flat and hips square. The floating leg moves with your torso — hip hinge, not a lean.',
+    steps:['Stand on one leg, kettlebell in the opposite hand.','Hinge at the hip — push your hip back, lower the KB toward the floor.','The rear leg extends behind you — maintain a straight line from head to heel.','Feel the hamstring stretch on the standing leg. Keep hips square.','Drive through the heel to stand. Squeeze the glute at the top.'],
+    yt:'https://www.youtube.com/watch?v=rjMPsGHb93g', ytLabel:'Single-leg deadlift — form and balance guide'
+  },
+  {
+    id:'glute', cat:'Lumbar / core', catColor:'#60a5fa', name:'Glute bridge',
+    target:'3 × 15 reps', note:'Hip activation — session opener always',
+    why:'Activates glute max before heavy lower body work. Strong glutes reduce anterior knee forces (ACL protection) and lumbar load. McGill-recommended for disc prehab warm-up.',
+    cue:'Squeeze the glutes hard at the top — don\'t just lift with the lower back.',
+    steps:['Lie on your back, knees bent, feet flat on the floor hip-width apart.','Press your arms to the floor for stability.','Drive through your heels — squeeze glutes and lift hips toward ceiling.','At the top: hips fully extended, glutes maximally contracted. Hold 1 sec.','Lower under control. Don\'t let your lower back take over.'],
+    yt:'https://www.youtube.com/watch?v=OUgsJ8-Vi0E', ytLabel:'Glute bridge activation — technique'
+  },
+];
+
+const SCHEDULES = {
+  2:[
+    {day:'Day 1', focus:'Full body A', tagClass:'tag-full',
+     sections:[
+       {title:'Activation (10 min)', exIds:['glute','deadbug','pullApart']},
+       {title:'Main lifts', exIds:['trapbar','inclinedb','facepull','bss']},
+       {title:'Golf carry-over', exIds:['pallof','woodchop']}
+     ]},
+    {day:'Day 2', focus:'Full body B', tagClass:'tag-full',
+     sections:[
+       {title:'Activation (10 min)', exIds:['deadbug','glute','pullApart']},
+       {title:'Main lifts', exIds:['rdl','hammer','bss','nordic']},
+       {title:'Golf + explosive', exIds:['medball','thoracic']}
+     ]}
+  ],
+  3:[
+    {day:'Day 1', focus:'Lower + core', tagClass:'tag-lower',
+     sections:[
+       {title:'Activation', exIds:['glute','deadbug','pullApart']},
+       {title:'Primary strength', exIds:['trapbar','bss','nordic','copenhagen']},
+       {title:'Core', exIds:['pallof']}
+     ]},
+    {day:'Day 2', focus:'Upper body', tagClass:'tag-upper',
+     sections:[
+       {title:'Activation', exIds:['pullApart']},
+       {title:'Push', exIds:['inclinedb']},
+       {title:'Pull', exIds:['facepull','hammer']}
+     ]},
+    {day:'Day 3', focus:'Golf power + mobility', tagClass:'tag-golf',
+     sections:[
+       {title:'Mobility (15 min)', exIds:['9090','thoracic']},
+       {title:'Power & explosive', exIds:['medball','woodchop','sldl']},
+       {title:'Stabilisation', exIds:['pallof','copenhagen']}
+     ]}
+  ],
+  4:[
+    {day:'Day 1', focus:'Lower + core', tagClass:'tag-lower',
+     sections:[
+       {title:'Activation', exIds:['glute','deadbug','pullApart']},
+       {title:'Primary strength', exIds:['trapbar','bss','nordic']},
+       {title:'Accessory + core', exIds:['rdl','pallof','copenhagen']}
+     ]},
+    {day:'Day 2', focus:'Upper push + pull', tagClass:'tag-upper',
+     sections:[
+       {title:'Activation', exIds:['pullApart']},
+       {title:'Push', exIds:['inclinedb','hammer']},
+       {title:'Pull', exIds:['facepull']}
+     ]},
+    {day:'Day 3', focus:'Golf power + mobility', tagClass:'tag-golf',
+     sections:[
+       {title:'Mobility (15 min)', exIds:['9090','thoracic']},
+       {title:'Explosive + golf patterns', exIds:['medball','woodchop','sldl']}
+     ]},
+    {day:'Day 4', focus:'Upper hypertrophy', tagClass:'tag-upper',
+     sections:[
+       {title:'Chest + shoulders', exIds:['inclinedb','facepull']},
+       {title:'Arms + back', exIds:['hammer']},
+       {title:'Core finisher', exIds:['deadbug','copenhagen','pallof']}
+     ]}
+  ],
+  5:[
+    {day:'Day 1', focus:'Lower strength', tagClass:'tag-lower',
+     sections:[
+       {title:'Activation', exIds:['glute','deadbug','pullApart']},
+       {title:'Strength', exIds:['trapbar','bss','nordic']},
+       {title:'Core', exIds:['pallof','copenhagen']}
+     ]},
+    {day:'Day 2', focus:'Upper push', tagClass:'tag-upper',
+     sections:[
+       {title:'Activation', exIds:['pullApart']},
+       {title:'Push', exIds:['inclinedb','hammer']}
+     ]},
+    {day:'Day 3', focus:'Golf power + mobility', tagClass:'tag-golf',
+     sections:[
+       {title:'Mobility', exIds:['9090','thoracic']},
+       {title:'Explosive', exIds:['medball','woodchop','sldl']}
+     ]},
+    {day:'Day 4', focus:'Upper pull', tagClass:'tag-upper',
+     sections:[
+       {title:'Pull', exIds:['facepull','hammer']}
+     ]},
+    {day:'Day 5', focus:'Lower hypertrophy + core', tagClass:'tag-lower',
+     sections:[
+       {title:'Hypertrophy lower', exIds:['rdl','bss']},
+       {title:'Core', exIds:['deadbug','pallof','copenhagen']}
+     ]}
+  ],
+  6:[
+    {day:'Day 1', focus:'Lower strength', tagClass:'tag-lower',
+     sections:[
+       {title:'Activation', exIds:['glute','deadbug','pullApart']},
+       {title:'Strength', exIds:['trapbar','bss','nordic']}
+     ]},
+    {day:'Day 2', focus:'Upper push', tagClass:'tag-upper',
+     sections:[
+       {title:'Activation', exIds:['pullApart']},
+       {title:'Push', exIds:['inclinedb','hammer']}
+     ]},
+    {day:'Day 3', focus:'Golf power + mobility', tagClass:'tag-golf',
+     sections:[
+       {title:'Mobility', exIds:['9090','thoracic']},
+       {title:'Explosive', exIds:['medball','woodchop','sldl']}
+     ]},
+    {day:'Day 4', focus:'Upper pull', tagClass:'tag-upper',
+     sections:[{title:'Pull', exIds:['facepull','hammer']}]},
+    {day:'Day 5', focus:'Lower hypertrophy', tagClass:'tag-lower',
+     sections:[
+       {title:'Volume lower', exIds:['rdl','bss']},
+       {title:'Core', exIds:['deadbug','pallof','copenhagen']}
+     ]},
+    {day:'Day 6', focus:'Arms + core + mobility', tagClass:'tag-core',
+     sections:[
+       {title:'Arms', exIds:['hammer']},
+       {title:'Core finisher', exIds:['deadbug','pallof']},
+       {title:'Mobility cooldown', exIds:['9090','thoracic']}
+     ]}
+  ]
+};
+
+const PRINCIPLES = [
+  {n:'01', title:'Progressive overload — the non-negotiable', body:'Add 2.5–5 kg to main lifts every 1–2 weeks, or add 1 rep per set before adding weight. This is the primary driver of both strength and muscle mass gains (Schoenfeld, 2010). Track your lifts every session so you can see progress over time.'},
+  {n:'02', title:'Injury-first exercise selection', body:'Every exercise is chosen to respect your ACL (Nordic curls, no deep knee valgus), lumbar disc (trap bar DL, dead bug, no early-morning spinal flexion), and wrists (neutral grip throughout, wrist prep every session). When in doubt, choose the lower-risk variation.'},
+  {n:'03', title:'Golf specificity: the kinematic sequence', body:'Power in golf transfers hips → torso → arms. Rotational exercises (med ball throws, woodchops, Pallof press) are trained weekly to reinforce this chain. Mobility work (90/90, thoracic rotation) removes the mechanical blocks that limit your shoulder turn.'},
+  {n:'04', title:'Rep ranges by goal', body:'Strength: 4–6 reps @ 80–87% 1RM. Hypertrophy: 8–15 reps @ 65–75%. Power/explosive: 3–6 reps at maximal intent with full recovery between sets (2–3 min). Mixing ranges across the week is optimal (Ralston et al., 2017).'},
+  {n:'05', title:'Adaptable minimum effective dose', body:'On 2–3 day weeks: prioritise full-body sessions and the golf power day. On 4–5 day weeks: split upper/lower and include dedicated hypertrophy work. On 6 day weeks: add arm/detail day and extra mobility. Core activation always opens every session.'},
+  {n:'06', title:'Pre-season phase emphasis', body:'Right now, the priority is building power and golf-specific mobility while maintaining muscle mass. Avoid very high-volume work in the 2–3 weeks before your first serious rounds — shift intensity to power work and reduce volume so you arrive fresh.'},
+  {n:'07', title:'Warm-up is non-negotiable', body:'Every session begins with 8–12 minutes of targeted activation: glute bridges, dead bugs, and band pull-aparts are always included. This is your structural insurance policy — not optional padding. These three exercises address all three of your specific vulnerabilities.'},
+  {n:'08', title:'Wrist management', body:'Warm up wrists before every session: flex, extend, and ulnar/radial deviation through full range. Avoid loading the wrists in extreme positions. Prefer cable attachments and dumbbells over straight barbells for pressing and curling movements. If wrists ache, drop grip-intensive exercises first.'}
+];
+
+const NUTRITION_SECTIONS = [
+  {
+    title: 'Your daily targets', tag: 'Foundations', tagColor: '#4ade80', tagBg: 'rgba(74,222,128,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px;">
+        Based on your stats (79.5 kg, 180 cm, active male, lean gain goal), your personalised daily targets are calculated using the Mifflin-St Jeor equation × activity factor 1.55 + ~200 kcal surplus for lean building.
+      </div>
+      <div class="macro-bar">
+        <div class="macro-chip"><div class="macro-chip-label">Calories</div><div class="macro-chip-val" style="color:var(--accent);">2,650–2,850</div></div>
+        <div class="macro-chip"><div class="macro-chip-label">Protein</div><div class="macro-chip-val" style="color:var(--coral);">159–175 g</div></div>
+        <div class="macro-chip"><div class="macro-chip-label">Carbs</div><div class="macro-chip-val" style="color:var(--blue);">290–340 g</div></div>
+        <div class="macro-chip"><div class="macro-chip-label">Fat</div><div class="macro-chip-val" style="color:var(--gold);">65–80 g</div></div>
+      </div>
+      <div class="tip-box">
+        <p>Protein is non-negotiable — 2.0–2.2 g/kg (159–175 g) is the evidence-based range for maximising muscle retention and growth while in a slight surplus. Hit protein first, then fill calories with carbs and fat.</p>
+      </div>`
+  },
+  {
+    title: 'Meal timing & workout nutrition', tag: 'Timing', tagColor: '#60a5fa', tagBg: 'rgba(96,165,250,0.12)',
+    content: `
+      <div class="meal-card">
+        <div class="meal-name">Pre-workout (1.5–2 hrs before)</div>
+        <div class="meal-desc">Mixed meal with moderate carbs + protein. Avoid high fat or high fibre within 90 min of training — slows digestion and can cause discomfort.</div>
+        <div class="meal-macros">Target: ~40–60g carbs · 25–30g protein · low fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Intra-workout (sessions over 75 min)</div>
+        <div class="meal-desc">Not always necessary, but for longer sessions — a banana or 500ml isotonic drink helps maintain performance in the final third of the session.</div>
+        <div class="meal-macros">Optional: 30–40g fast carbs · electrolytes</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Post-workout (within 2 hrs)</div>
+        <div class="meal-desc">The "anabolic window" is wider than previously thought — within 2 hours is fine. Focus on protein + carbs to stimulate muscle protein synthesis and replenish glycogen.</div>
+        <div class="meal-macros">Target: 30–40g protein · 50–70g carbs</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">On golf days (walking 18 holes)</div>
+        <div class="meal-desc">Walking 18 holes burns ~1,400–1,800 kcal over 4–5 hrs. Eat a bigger breakfast, carry snacks (banana, rice cakes, nuts), and hydrate consistently — dehydration of 2% impairs concentration and decision-making significantly.</div>
+        <div class="meal-macros">Add 400–600 kcal to your daily target · hydrate with 500ml/hr</div>
+      </div>`
+  },
+  {
+    title: 'Protein sources', tag: 'Protein', tagColor: '#fb7185', tagBg: 'rgba(251,113,133,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Aim to spread protein across 4–5 meals/snacks. Each serving should be 30–40g to maximally stimulate muscle protein synthesis (Witard et al., 2014).</div>
+      <div class="food-item"><span class="food-name">Chicken breast / thigh</span><span class="food-amount">150g = ~45g protein</span></div>
+      <div class="food-item"><span class="food-name">Salmon / trout</span><span class="food-amount">150g = ~35g protein + omega-3</span></div>
+      <div class="food-item"><span class="food-name">Eggs (whole)</span><span class="food-amount">3 eggs = ~18g protein</span></div>
+      <div class="food-item"><span class="food-name">Greek yoghurt (0% fat)</span><span class="food-amount">200g = ~20g protein</span></div>
+      <div class="food-item"><span class="food-name">Cottage cheese</span><span class="food-amount">200g = ~24g protein · casein (good before bed)</span></div>
+      <div class="food-item"><span class="food-name">Whey protein shake</span><span class="food-amount">1 scoop = ~25g protein · fast absorbing</span></div>
+      <div class="food-item"><span class="food-name">Lean beef / bison</span><span class="food-amount">150g = ~38g protein + creatine</span></div>
+      <div class="food-item"><span class="food-name">Lentils / chickpeas</span><span class="food-amount">200g cooked = ~18g protein + fibre</span></div>
+      <div class="food-item"><span class="food-name">Quark</span><span class="food-amount">200g = ~23g protein · easy to add to meals</span></div>
+      <div class="tip-box"><p>Leucine is the key amino acid that triggers muscle protein synthesis — animal proteins are richest in it. If following a plant-based diet, combine sources (e.g. rice + legumes) and consider leucine-rich protein powders.</p></div>`
+  },
+  {
+    title: 'Carbohydrates — fuelling performance', tag: 'Carbs', tagColor: '#60a5fa', tagBg: 'rgba(96,165,250,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Carbs are your primary fuel for explosive training and golf. Don't fear them — the goal is choosing quality sources and timing them around training.</div>
+      <div class="food-item"><span class="food-name">Oats / porridge</span><span class="food-amount">80g dry = ~55g carbs · slow release</span></div>
+      <div class="food-item"><span class="food-name">White / brown rice</span><span class="food-amount">200g cooked = ~45g carbs · easy to digest pre-workout</span></div>
+      <div class="food-item"><span class="food-name">Sweet potato</span><span class="food-amount">200g = ~38g carbs + beta-carotene</span></div>
+      <div class="food-item"><span class="food-name">Sourdough / wholegrain bread</span><span class="food-amount">2 slices = ~30g carbs</span></div>
+      <div class="food-item"><span class="food-name">Banana</span><span class="food-amount">1 medium = ~27g carbs · ideal pre/intra workout</span></div>
+      <div class="food-item"><span class="food-name">Pasta (wholegrain)</span><span class="food-amount">80g dry = ~60g carbs</span></div>
+      <div class="food-item"><span class="food-name">Berries (all types)</span><span class="food-amount">150g = ~15g carbs + antioxidants</span></div>
+      <div class="food-item"><span class="food-name">Rice cakes</span><span class="food-amount">3 cakes = ~20g carbs · good golf bag snack</span></div>
+      <div class="tip-box"><p>On rest days reduce carbs by 50–80g and replace with extra vegetables and healthy fats. On heavy training days and golf days, increase carbs by 50–80g.</p></div>`
+  },
+  {
+    title: 'Fats — hormones, joints & recovery', tag: 'Fats', tagColor: '#f5c842', tagBg: 'rgba(245,200,66,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Healthy fats support testosterone production, joint lubrication (critical for your knees and wrists), and reduce inflammation from training.</div>
+      <div class="food-item"><span class="food-name">Olive oil (extra virgin)</span><span class="food-amount">1 tbsp = 14g fat · anti-inflammatory</span></div>
+      <div class="food-item"><span class="food-name">Avocado</span><span class="food-amount">½ = ~15g fat · monounsaturated</span></div>
+      <div class="food-item"><span class="food-name">Salmon / mackerel / sardines</span><span class="food-amount">3–4× per week · omega-3 EPA/DHA</span></div>
+      <div class="food-item"><span class="food-name">Mixed nuts (unsalted)</span><span class="food-amount">30g = ~15g fat · great golf bag snack</span></div>
+      <div class="food-item"><span class="food-name">Nut butter (natural)</span><span class="food-amount">2 tbsp = ~16g fat</span></div>
+      <div class="food-item"><span class="food-name">Eggs (yolk)</span><span class="food-amount">Rich in fat-soluble vitamins A, D, E, K</span></div>
+      <div class="tip-box"><p>Omega-3 fatty acids (from oily fish or fish oil supplements, 2–3g EPA+DHA daily) have strong evidence for reducing joint inflammation — specifically beneficial for your knee and wrist history.</p></div>`
+  },
+  {
+    title: 'Hydration', tag: 'Hydration', tagColor: '#4ade80', tagBg: 'rgba(74,222,128,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.6;">Dehydration of just 1–2% of body weight impairs strength, power output, and concentration — all critical for both lifting and golf.</div>
+      <div class="food-item"><span class="food-name">Daily baseline</span><span class="food-amount">~3.0–3.5 L water</span></div>
+      <div class="food-item"><span class="food-name">Add per hour of training</span><span class="food-amount">+500–700 ml</span></div>
+      <div class="food-item"><span class="food-name">On golf days (walking)</span><span class="food-amount">+1.0–1.5 L over the round</span></div>
+      <div class="food-item"><span class="food-name">Electrolytes</span><span class="food-amount">Add pinch of sea salt + potassium to water on heavy training days</span></div>
+      <div class="tip-box"><p>A simple hydration check: urine should be pale yellow. Dark yellow = drink more. Clear = you're over-hydrated. Aim for pale straw colour throughout the day.</p></div>`
+  },
+  {
+    title: 'Supplements worth considering', tag: 'Supplements', tagColor: '#a78bfa', tagBg: 'rgba(167,139,250,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Focus on food first. These are the only supplements with strong enough evidence to be worth adding on top of a solid diet:</div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--accent);">Creatine monohydrate — 5g/day</div>
+        <div class="meal-desc">The most extensively researched performance supplement. Increases phosphocreatine stores, improving strength, power output and muscle growth. Particularly relevant for your explosive golf training and heavy lifts. Safe long-term.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--blue);">Fish oil — 2–3g EPA+DHA/day</div>
+        <div class="meal-desc">Strong evidence for reducing joint inflammation. With your ACL history, lumbar disc and wrist history, this is particularly valuable. Take with food to avoid fishy reflux.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--gold);">Vitamin D3 — 2,000–4,000 IU/day</div>
+        <div class="meal-desc">Essential for bone health, testosterone and immune function. Most people in northern climates (Sweden!) are deficient, especially in winter/spring. Take with K2 for absorption.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--coral);">Magnesium glycinate — 300–400mg before bed</div>
+        <div class="meal-desc">Supports sleep quality, muscle relaxation and reduces cramps. Often depleted in athletes. The glycinate form has minimal GI side effects vs. magnesium oxide.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--text2);">Whey / plant protein powder — as needed</div>
+        <div class="meal-desc">A convenient tool if you're struggling to hit your protein targets from food alone. Not a replacement for real meals — use to top up if you're 30–40g short at end of day.</div>
+      </div>`
+  },
+  {
+    title: 'Sample day of eating', tag: 'Meal plan', tagColor: '#4ade80', tagBg: 'rgba(74,222,128,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">A sample training day at ~2,750 kcal, hitting all macro targets. Adjust portions up/down to meet your daily goal.</div>
+      <div class="meal-card">
+        <div class="meal-name">Breakfast — ~600 kcal</div>
+        <div class="meal-desc">3 scrambled eggs + 80g oats with berries and honey + 200ml whole milk coffee</div>
+        <div class="meal-macros">~42g protein · 70g carbs · 18g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Pre-workout snack — ~300 kcal</div>
+        <div class="meal-desc">200g Greek yoghurt (0%) + 1 banana + 5g creatine</div>
+        <div class="meal-macros">~22g protein · 40g carbs · 1g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Post-workout lunch — ~700 kcal</div>
+        <div class="meal-desc">150g chicken breast + 200g cooked rice + large mixed salad + 1 tbsp olive oil dressing</div>
+        <div class="meal-macros">~52g protein · 55g carbs · 18g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Afternoon snack — ~300 kcal</div>
+        <div class="meal-desc">30g mixed nuts + 200g cottage cheese</div>
+        <div class="meal-macros">~28g protein · 8g carbs · 20g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Dinner — ~750 kcal</div>
+        <div class="meal-desc">150g salmon fillet + 200g sweet potato + steamed broccoli + 1 tsp olive oil</div>
+        <div class="meal-macros">~42g protein · 45g carbs · 22g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Evening (optional) — ~100 kcal</div>
+        <div class="meal-desc">150g cottage cheese or quark before bed — slow-digesting casein protein supports overnight muscle repair</div>
+        <div class="meal-macros">~18g protein · 5g carbs · 1g fat</div>
+      </div>
+      <div style="margin-top:8px;padding:10px 0;border-top:1px solid var(--border);font-size:12px;color:var(--text3);">
+        Day total: ~2,750 kcal · ~204g protein · ~223g carbs · ~80g fat
+      </div>`
+  }
+];
+
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+
+let currentDays = 4;
+let sessionData = {}; // { exId: { sets: [{reps,weight,done}], notes } }
+const exMap = {};
+EXERCISES.forEach(e => exMap[e.id] = e);
+
+// Load saved logs
+function loadLogs() {
+  try { return JSON.parse(localStorage.getItem('ff_logs') || '[]'); } catch { return []; }
+}
+function saveLogs(logs) {
+  try { localStorage.setItem('ff_logs', JSON.stringify(logs)); } catch {}
+}
+
+// ══════════════════════════════════════════════
+// SCHEDULE RENDER
+// ══════════════════════════════════════════════
+
+function setDays(n, el) {
+  currentDays = n;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('topbar-sub').textContent = 'Pre-season · ' + n + ' days/week';
+  renderSchedule();
+}
+
+function renderSchedule() {
+  const grid = document.getElementById('schedule-grid');
+  const days = SCHEDULES[currentDays];
+  grid.innerHTML = '';
+
+  days.forEach((d, di) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'daycard-' + di;
+
+    let sectionsHtml = '';
+    d.sections.forEach(s => {
+      sectionsHtml += `<div class="section-label">${s.title}</div>`;
+      s.exIds.forEach(id => {
+        const ex = exMap[id];
+        if (!ex) return;
+        const state = sessionData[id] || { sets: [{ reps: '', weight: '', done: false }] };
+        if (!sessionData[id]) sessionData[id] = state;
+        const setsHtml = buildSetsHtml(id, state.sets);
+        sectionsHtml += `
+          <div class="ex-row">
+            <div class="ex-top">
+              <span class="ex-name">${ex.name}</span>
+              <button class="form-btn" onclick="openModal('${id}')">Form ↗</button>
+            </div>
+            <div class="ex-target">${ex.target}</div>
+            <div class="ex-note">${ex.note}</div>
+            <div class="sets-area" id="sets-${id}">
+              <div class="sets-header"><span></span><span>Reps</span><span>kg</span><span>RPE</span><span></span></div>
+              ${setsHtml}
+              <button class="add-set-btn" onclick="addSet('${id}')">+ Add set</button>
+            </div>
+          </div>`;
+      });
+    });
+
+    card.innerHTML = `
+      <div class="card-header" onclick="toggleDay(${di})">
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <span style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;">${d.day}</span>
+          <span class="card-title">${d.focus}</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+          <span class="tag ${d.tagClass}">${d.focus}</span>
+          <span class="card-chevron">▼</span>
+        </div>
+      </div>
+      <div class="card-body" style="display:none;" id="cardbody-${di}">
+        ${sectionsHtml}
+        <div class="notes-area">
+          <label>Session notes</label>
+          <textarea placeholder="How did it feel? PRs, issues..." id="notes-day-${di}" oninput="saveDayNotes(${di}, this.value)">${sessionData['day_notes_'+di]||''}</textarea>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function toggleDay(di) {
+  const card = document.getElementById('daycard-' + di);
+  const body = document.getElementById('cardbody-' + di);
+  if (!card || !body) return;
+  card.classList.toggle('open');
+  body.style.display = card.classList.contains('open') ? 'block' : 'none';
+}
+
+function buildSetsHtml(id, sets) {
+  return sets.map((s, i) => `
+    <div class="set-row ${s.done ? 'done' : ''}" id="setrow-${id}-${i}">
+      <div class="set-num">${i+1}</div>
+      <input class="set-input" type="number" placeholder="—" value="${s.reps||''}" min="0"
+        oninput="updateSet('${id}',${i},'reps',this.value)">
+      <input class="set-input" type="number" placeholder="—" value="${s.weight||''}" min="0" step="0.5"
+        oninput="updateSet('${id}',${i},'weight',this.value)">
+      <input class="set-input" type="number" placeholder="—" value="${s.rpe||''}" min="1" max="10"
+        oninput="updateSet('${id}',${i},'rpe',this.value)">
+      <button class="done-btn" onclick="toggleSetDone('${id}',${i})" title="Mark done">✓</button>
+    </div>`).join('');
+}
+
+function updateSet(id, idx, field, val) {
+  if (!sessionData[id]) sessionData[id] = { sets: [] };
+  if (!sessionData[id].sets[idx]) sessionData[id].sets[idx] = {};
+  sessionData[id].sets[idx][field] = val;
+}
+
+function toggleSetDone(id, idx) {
+  if (!sessionData[id]) return;
+  const s = sessionData[id].sets[idx];
+  s.done = !s.done;
+  const row = document.getElementById('setrow-' + id + '-' + idx);
+  if (row) row.classList.toggle('done', s.done);
+  const btn = row.querySelector('.done-btn');
+  if (btn) btn.style.background = s.done ? 'var(--accent)' : '';
+}
+
+function addSet(id) {
+  if (!sessionData[id]) sessionData[id] = { sets: [] };
+  sessionData[id].sets.push({ reps: '', weight: '', done: false });
+  const area = document.getElementById('sets-' + id);
+  if (!area) return;
+  const sets = sessionData[id].sets;
+  const i = sets.length - 1;
+  const addBtn = area.querySelector('.add-set-btn');
+  const row = document.createElement('div');
+  row.innerHTML = `
+    <div class="set-row" id="setrow-${id}-${i}">
+      <div class="set-num">${i+1}</div>
+      <input class="set-input" type="number" placeholder="—" min="0"
+        oninput="updateSet('${id}',${i},'reps',this.value)">
+      <input class="set-input" type="number" placeholder="—" min="0" step="0.5"
+        oninput="updateSet('${id}',${i},'weight',this.value)">
+      <input class="set-input" type="number" placeholder="—" min="1" max="10"
+        oninput="updateSet('${id}',${i},'rpe',this.value)">
+      <button class="done-btn" onclick="toggleSetDone('${id}',${i})" title="Mark done">✓</button>
+    </div>`;
+  area.insertBefore(row.firstElementChild, addBtn);
+}
+
+function saveDayNotes(di, val) {
+  sessionData['day_notes_' + di] = val;
+}
+
+// ══════════════════════════════════════════════
+// SAVE SESSION
+// ══════════════════════════════════════════════
+
+function saveSession() {
+  const dateEl = document.getElementById('session-date');
+  const date = dateEl.value || new Date().toISOString().split('T')[0];
+
+  const days = SCHEDULES[currentDays];
+  const entries = [];
+
+  days.forEach((d, di) => {
+    const exercises = [];
+    d.sections.forEach(s => {
+      s.exIds.forEach(id => {
+        const sd = sessionData[id];
+        if (!sd) return;
+        const filledSets = (sd.sets || []).filter(s => s.reps || s.weight);
+        if (filledSets.length > 0) {
+          exercises.push({ id, name: exMap[id].name, sets: filledSets });
+        }
+      });
+    });
+    if (exercises.length > 0) {
+      entries.push({
+        day: d.day,
+        focus: d.focus,
+        notes: sessionData['day_notes_' + di] || '',
+        exercises
+      });
+    }
+  });
+
+  if (entries.length === 0) {
+    showToast('No sets logged yet!', '#f5c842');
+    return;
+  }
+
+  const logs = loadLogs();
+  logs.unshift({ date, daysPerWeek: currentDays, entries, id: Date.now() });
+  saveLogs(logs);
+  showToast('Workout saved! 💪');
+  renderLog();
+
+  // Reset session
+  sessionData = {};
+  renderSchedule();
+}
+
+// ══════════════════════════════════════════════
+// FORM MODAL
+// ══════════════════════════════════════════════
+
+function openModal(id) {
+  const ex = exMap[id];
+  if (!ex) return;
+  document.getElementById('m-cat').textContent = ex.cat;
+  document.getElementById('m-cat').style.color = ex.catColor;
+  document.getElementById('m-title').textContent = ex.name;
+
+  const stepsHtml = ex.steps.map((s, i) =>
+    `<div class="step-item"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`
+  ).join('');
+
+  document.getElementById('m-body').innerHTML = `
+    <div class="modal-section">
+      <div class="modal-section-title">Why this exercise</div>
+      <p class="why-text">${ex.why}</p>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Key coaching cue</div>
+      <div class="cue-box"><p>${ex.cue}</p></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Step-by-step technique</div>
+      <div class="steps-list">${stepsHtml}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Video reference</div>
+      <a href="${ex.yt}" target="_blank" class="yt-link">
+        <span class="yt-icon">▶</span>
+        <div>
+          <div class="yt-text">${ex.ytLabel}</div>
+          <div class="yt-sub">YouTube — opens in new tab</div>
+        </div>
+      </a>
+    </div>`;
+
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e) {
+  if (e.target.id === 'modal') closeModal();
+}
+
+// ══════════════════════════════════════════════
+// LIBRARY
+// ══════════════════════════════════════════════
+
+let libFilter = 'All';
+
+function renderLibrary() {
+  const cats = ['All', ...new Set(EXERCISES.map(e => e.cat))];
+  const filterRow = document.getElementById('lib-filters');
+  filterRow.innerHTML = cats.map(c =>
+    `<button class="filter-btn ${c === libFilter ? 'active' : ''}" onclick="setLibFilter('${c}',this)">${c}</button>`
+  ).join('');
+
+  const grid = document.getElementById('lib-grid');
+  grid.innerHTML = '';
+  EXERCISES.filter(e => libFilter === 'All' || e.cat === libFilter).forEach(ex => {
+    const card = document.createElement('div');
+    card.className = 'lib-card';
+    card.innerHTML = `
+      <div class="lib-cat" style="color:${ex.catColor}">${ex.cat}</div>
+      <div class="lib-name">${ex.name}</div>
+      <div class="lib-why">${ex.why.slice(0,110)}…</div>
+      <div class="lib-cue">Cue: ${ex.cue.slice(0,80)}…</div>`;
+    card.onclick = () => openModal(ex.id);
+    grid.appendChild(card);
+  });
+}
+
+function setLibFilter(cat, el) {
+  libFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderLibrary();
+}
+
+// ══════════════════════════════════════════════
+// PRINCIPLES
+// ══════════════════════════════════════════════
+
+function renderPrinciples() {
+  const grid = document.getElementById('principles-list');
+  if (!grid) return;
+  grid.innerHTML = PRINCIPLES.map(p => `
+    <div class="principle-card">
+      <div class="p-num">${p.n}</div>
+      <div class="p-title">${p.title}</div>
+      <div class="p-body">${p.body}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// LOG
+// ══════════════════════════════════════════════
+
+function renderLog() {
+  const logs = loadLogs();
+  const list = document.getElementById('log-list');
+
+  // Summary bar
+  const totalSessions = logs.length;
+  const totalSets = logs.reduce((a, l) =>
+    a + l.entries.reduce((b, e) =>
+      b + e.exercises.reduce((c, ex) => c + ex.sets.length, 0), 0), 0);
+  const dates = logs.map(l => l.date);
+  const lastDate = dates[0] ? new Date(dates[0]).toLocaleDateString('en-GB', {day:'numeric',month:'short'}) : '—';
+
+  document.getElementById('log-chips').innerHTML = `
+    <div class="chip"><div class="chip-label">Sessions</div><div class="chip-val">${totalSessions}</div></div>
+    <div class="chip"><div class="chip-label">Total sets</div><div class="chip-val">${totalSets}</div></div>
+    <div class="chip"><div class="chip-label">Last workout</div><div class="chip-val">${lastDate}</div></div>`;
+
+  if (logs.length === 0) {
+    list.innerHTML = '<div class="empty"><p>No workouts saved yet.</p><p>Complete a session and hit "Save workout" to see your history here.</p></div>';
+    return;
+  }
+
+  list.innerHTML = logs.map((log, li) => {
+    const dateStr = new Date(log.date).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    const exHtml = log.entries.map(entry => `
+      <div style="margin-bottom:6px;">
+        <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">${entry.day} — ${entry.focus}</div>
+        ${entry.exercises.map(ex => `
+          <div class="log-ex">
+            <span class="log-ex-name">${ex.name}: </span>
+            <span class="log-sets-inline">${ex.sets.map(s => `${s.reps||'?'}r${s.weight ? ' × '+s.weight+'kg' : ''}`).join(' | ')}</span>
+          </div>`).join('')}
+        ${entry.notes ? `<div style="font-size:12px;color:var(--text3);font-style:italic;margin-top:3px;">"${entry.notes}"</div>` : ''}
+      </div>`).join('');
+
+    const totalS = log.entries.reduce((a,e) => a + e.exercises.reduce((b,ex) => b + ex.sets.length, 0), 0);
+    return `
+      <div class="log-entry">
+        <div class="log-entry-header">
+          <div>
+            <div class="log-date">${dateStr}</div>
+            <div class="log-day-label">${log.daysPerWeek}-day week · ${totalS} sets total</div>
+          </div>
+          <button class="log-del" onclick="deleteLog(${log.id})" title="Delete">×</button>
+        </div>
+        ${exHtml}
+      </div>`;
+  }).join('');
+}
+
+function deleteLog(id) {
+  let logs = loadLogs();
+  logs = logs.filter(l => l.id !== id);
+  saveLogs(logs);
+  renderLog();
+}
+
+// ══════════════════════════════════════════════
+// NAV + PANELS
+// ══════════════════════════════════════════════
+
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  // Scroll content to top
+  const ca = document.getElementById('content-area');
+  if (ca) ca.scrollTop = 0;
+  if (id === 'log') renderLog();
+  if (id === 'calories') renderCalPanel();
+  if (id === 'recipes') renderSavedRecipes();
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color || 'var(--accent)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ══════════════════════════════════════════════
+// EXPORT / SHARE
+// ══════════════════════════════════════════════
+
+function generateExport() {
+  const logs = loadLogs();
+  if (logs.length === 0) {
+    showToast('No workouts logged yet!', '#f5c842');
+    return;
+  }
+
+  const totalSessions = logs.length;
+  const totalSets = logs.reduce((a, l) =>
+    a + l.entries.reduce((b, e) =>
+      b + e.exercises.reduce((c, ex) => c + ex.sets.length, 0), 0), 0);
+
+  // Build per-exercise history for PRs
+  const exHistory = {};
+  logs.slice().reverse().forEach(log => {
+    log.entries.forEach(entry => {
+      entry.exercises.forEach(ex => {
+        if (!exHistory[ex.name]) exHistory[ex.name] = [];
+        ex.sets.forEach(s => {
+          if (s.weight && s.reps) {
+            exHistory[ex.name].push({ date: log.date, weight: parseFloat(s.weight), reps: parseInt(s.reps) });
+          }
+        });
+      });
+    });
+  });
+
+  let report = `FAIRWAYFIT WORKOUT REPORT
+Generated: ${new Date().toLocaleDateString('en-GB', {weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+═══════════════════════════════════════
+
+SUMMARY
+• Total sessions logged: ${totalSessions}
+• Total sets completed: ${totalSets}
+• Programme: Golf performance + physique (pre-season)
+• Injury notes: Right knee ACL history, L-side lumbar disc, weak/loose wrists
+
+`;
+
+  // Personal bests section
+  const pbLines = [];
+  Object.entries(exHistory).forEach(([name, entries]) => {
+    if (entries.length < 2) return;
+    const maxWeight = Math.max(...entries.map(e => e.weight));
+    const first = entries[0];
+    const last = entries[entries.length - 1];
+    const weightChange = last.weight - first.weight;
+    if (weightChange !== 0) {
+      pbLines.push(`  ${name}: ${first.weight}kg → ${last.weight}kg (${weightChange > 0 ? '+' : ''}${weightChange.toFixed(1)}kg)`);
+    }
+  });
+
+  if (pbLines.length > 0) {
+    report += `WEIGHT PROGRESSION\n${pbLines.join('\n')}\n\n`;
+  }
+
+  report += `SESSION HISTORY (most recent first)\n${'─'.repeat(40)}\n\n`;
+
+  logs.forEach(log => {
+    const dateStr = new Date(log.date).toLocaleDateString('en-GB', {weekday:'short',day:'numeric',month:'short',year:'numeric'});
+    report += `📅 ${dateStr}  [${log.daysPerWeek}-day week]\n`;
+    log.entries.forEach(entry => {
+      report += `\n  ${entry.day}: ${entry.focus}\n`;
+      entry.exercises.forEach(ex => {
+        const setsStr = ex.sets.map((s, i) =>
+          `Set ${i+1}: ${s.reps||'?'} reps${s.weight ? ' @ '+s.weight+'kg' : ''}${s.rpe ? ' RPE '+s.rpe : ''}`
+        ).join(' | ');
+        report += `    • ${ex.name}\n      ${setsStr}\n`;
+      });
+      if (entry.notes) report += `  Notes: "${entry.notes}"\n`;
+    });
+    report += '\n';
+  });
+
+  report += `═══════════════════════════════════════
+Context for Claude:
+- This person is in pre-season golf ramp-up
+- History: right knee ACL op, left-side lumbar disc injury, weak/loose wrists
+- Goal: golf performance + physique (muscle + low body fat)
+- Programme is adaptable between 2–6 days/week
+Please analyse progression, highlight any plateaus or imbalances, and suggest specific adjustments.
+`;
+
+  const output = document.getElementById('export-output');
+  const textarea = document.getElementById('export-text');
+  output.style.display = 'block';
+  textarea.value = report;
+  showToast('Report ready — copy and paste into Claude!');
+}
+
+function copyExport() {
+  const text = document.getElementById('export-text');
+  if (!text || !text.value) {
+    showToast('Generate a report first!', '#f5c842');
+    return;
+  }
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text.value).then(() => {
+      showToast('Copied! Paste into Claude 📋');
+      document.getElementById('copy-btn').textContent = '✓ Copied!';
+      setTimeout(() => document.getElementById('copy-btn').textContent = '📋 Copy to clipboard', 2500);
+    });
+  } else {
+    text.select();
+    document.execCommand('copy');
+    showToast('Copied! Paste into Claude 📋');
+  }
+}
+
+
+
+// ══════════════════════════════════════════════
+// CALORIES
+// ══════════════════════════════════════════════
+
+// MET-based estimates for 79.5 kg
+// kcal = MET × weight(kg) × duration(hrs)
+const CAL_METS = {
+  lower:      { label: 'Lower body strength',        met: 5.0 },
+  upper:      { label: 'Upper body strength',         met: 4.5 },
+  full:       { label: 'Full body strength',          met: 5.5 },
+  golf_power: { label: 'Golf power + mobility',       met: 4.0 },
+  arms_core:  { label: 'Arms + core',                 met: 3.8 },
+  golf_round: { label: 'Golf round (18 holes, walk)', met: 4.8 },
+  golf_9:     { label: 'Golf round (9 holes, walk)',  met: 4.8 },
+};
+
+const BODY_WEIGHT = 79.5;
+
+function calcCalories(type, durationMin, intensityMult) {
+  const met = (CAL_METS[type]?.met || 5.0) * intensityMult;
+  return Math.round(met * BODY_WEIGHT * (durationMin / 60));
+}
+
+function updateCalEstimate() {
+  const type = document.getElementById('cal-session-type')?.value;
+  const dur = parseFloat(document.getElementById('cal-duration')?.value) || 60;
+  const intensity = parseFloat(document.getElementById('cal-intensity')?.value) || 1.0;
+  const kcal = calcCalories(type, dur, intensity);
+  const el = document.getElementById('cal-estimate-val');
+  if (el) el.textContent = kcal + ' kcal';
+}
+
+function logCalories() {
+  const type = document.getElementById('cal-session-type').value;
+  const dur = parseFloat(document.getElementById('cal-duration').value) || 60;
+  const intensity = parseFloat(document.getElementById('cal-intensity').value) || 1.0;
+  const date = document.getElementById('cal-date').value || new Date().toISOString().split('T')[0];
+  const kcal = calcCalories(type, dur, intensity);
+  const label = CAL_METS[type]?.label || type;
+
+  const logs = loadCalLogs();
+  logs.unshift({ id: Date.now(), date, type, label, duration: dur, intensity, kcal });
+  saveCalLogs(logs);
+  renderCalPanel();
+  showToast('Session logged: ' + kcal + ' kcal 🔥');
+}
+
+function loadCalLogs() {
+  try { return JSON.parse(localStorage.getItem('ff_cal_logs') || '[]'); } catch { return []; }
+}
+function saveCalLogs(logs) {
+  try { localStorage.setItem('ff_cal_logs', JSON.stringify(logs)); } catch {}
+}
+function deleteCalLog(id) {
+  let logs = loadCalLogs();
+  logs = logs.filter(l => l.id !== id);
+  saveCalLogs(logs);
+  renderCalPanel();
+}
+
+function renderCalPanel() {
+  // Estimate inputs
+  updateCalEstimate();
+
+  // Set date default
+  const calDateEl = document.getElementById('cal-date');
+  if (calDateEl && !calDateEl.value) calDateEl.value = new Date().toISOString().split('T')[0];
+
+  const logs = loadCalLogs();
+
+  // Summary chips
+  const thisWeek = logs.filter(l => {
+    const d = new Date(l.date);
+    const now = new Date();
+    const weekAgo = new Date(now); weekAgo.setDate(now.getDate() - 7);
+    return d >= weekAgo;
+  });
+  const weekTotal = thisWeek.reduce((a, l) => a + l.kcal, 0);
+  const allTotal = logs.reduce((a, l) => a + l.kcal, 0);
+  const avgPerSession = logs.length ? Math.round(allTotal / logs.length) : 0;
+
+  const calChips = document.getElementById('cal-chips');
+  if (calChips) calChips.innerHTML = `
+    <div class="chip"><div class="chip-label">This week</div><div class="chip-val">${weekTotal.toLocaleString()}</div></div>
+    <div class="chip"><div class="chip-label">Sessions</div><div class="chip-val">${logs.length}</div></div>
+    <div class="chip"><div class="chip-label">Avg/session</div><div class="chip-val">${avgPerSession}</div></div>`;
+
+  // Recent log
+  const listEl = document.getElementById('cal-log-list');
+  if (logs.length === 0) {
+    listEl.innerHTML = '<div class="empty"><p>No sessions logged yet. Log a session above.</p></div>';
+  } else {
+    listEl.innerHTML = logs.slice(0, 14).map(l => {
+      const dateStr = new Date(l.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      const intLabel = l.intensity >= 1.2 ? 'Hard' : l.intensity <= 0.85 ? 'Light' : 'Moderate';
+      return `<div class="cal-entry">
+        <div class="cal-entry-left">
+          <div class="cal-entry-type">${l.label}</div>
+          <div class="cal-entry-meta">${dateStr} · ${l.duration} min · ${intLabel}</div>
+        </div>
+        <div class="cal-entry-right">
+          <span class="cal-kcal">${l.kcal}</span>
+          <span style="font-size:11px;color:var(--text3);">kcal</span>
+          <button class="cal-del" onclick="deleteCalLog(${l.id})">×</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Daily targets
+  // TDEE for 79.5kg, 180cm, 21yr male, active: Mifflin-St Jeor BMR × 1.55
+  // BMR = 10×79.5 + 6.25×180 − 5×21 + 5 = 795+1125−105+5 = 1820
+  // TDEE = 1820 × 1.55 ≈ 2821
+  const bmr = Math.round(10 * 79.5 + 6.25 * 180 - 5 * 21 + 5);
+  const tdee = Math.round(bmr * 1.55);
+  const leanGain = Math.round(tdee + 200);
+  const cut = Math.round(tdee - 300);
+
+  document.getElementById('cal-targets').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--accent);">Maintenance — ${tdee.toLocaleString()} kcal/day</div>
+        <div class="meal-desc">Your estimated total daily energy expenditure at moderate activity. Use this as your baseline.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--blue);">Lean gain (recomp) — ${leanGain.toLocaleString()} kcal/day</div>
+        <div class="meal-desc">+200 kcal surplus. Builds muscle while minimising fat gain. Best approach given your body composition goal.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--gold);">Cut (fat loss) — ${cut.toLocaleString()} kcal/day</div>
+        <div class="meal-desc">−300 kcal deficit. Gradual cut that preserves muscle when combined with high protein intake (≥2g/kg). Add ~200 kcal back on heavy training days.</div>
+      </div>
+    </div>
+    <div class="tip-box" style="margin-top:10px;">
+      <p>On training days add 150–200 kcal back in primarily as carbohydrates — this fuels performance and recovery without impacting the overall weekly deficit meaningfully.</p>
+    </div>`;
+}
+
+// Live estimate update
+document.addEventListener('change', e => {
+  if (['cal-session-type','cal-duration','cal-intensity'].includes(e.target.id)) updateCalEstimate();
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'cal-duration') updateCalEstimate();
+});
+
+// ══════════════════════════════════════════════
+// RECIPE ANALYSER (Claude API powered)
+// ══════════════════════════════════════════════
+
+function loadSavedRecipes() {
+  try { return JSON.parse(localStorage.getItem('ff_recipes') || '[]'); } catch { return []; }
+}
+function saveRecipesToStorage(recipes) {
+  try { localStorage.setItem('ff_recipes', JSON.stringify(recipes)); } catch {}
+}
+
+async function analyseRecipe() {
+  const input = document.getElementById('recipe-input').value.trim();
+  if (!input) { showToast('Paste a recipe first!', '#f5c842'); return; }
+
+  const portions = parseInt(document.getElementById('recipe-portions').value) || 4;
+  const btn = document.getElementById('analyse-btn');
+  const resultArea = document.getElementById('recipe-result');
+
+  btn.textContent = 'Analysing…';
+  btn.disabled = true;
+  resultArea.style.display = 'block';
+  resultArea.innerHTML = `<div class="recipe-result-card"><div class="loading-pulse"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span style="margin-left:8px;">Calculating nutritional values…</span></div></div>`;
+
+  const prompt = `You are a nutritionist AI. Analyse this recipe and return ONLY a JSON object — no markdown, no explanation, just raw JSON.
+
+Recipe (intended for ${portions} portions):
+${input}
+
+Return this exact JSON structure:
+{
+  "name": "Recipe name",
+  "total_portions": ${portions},
+  "per_portion": {
+    "calories": 0,
+    "protein_g": 0,
+    "carbs_g": 0,
+    "fat_g": 0,
+    "fibre_g": 0
+  },
+  "total_dish": {
+    "calories": 0,
+    "protein_g": 0,
+    "carbs_g": 0,
+    "fat_g": 0
+  },
+  "ingredients": [
+    {
+      "name": "Ingredient name",
+      "amount": "e.g. 600g",
+      "calories_total": 0,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 0
+    }
+  ],
+  "notes": "Brief 1-2 sentence note about this meal's nutritional quality for an active 21-year-old male (79.5kg, 180cm) training for golf + physique. Mention if protein is sufficient per portion (target 30-40g) and any standout nutrients.",
+  "confidence": "high | medium | low"
+}
+
+Use standard nutritional values per 100g for each ingredient. Be precise — use actual nutrition databases in your knowledge. If an ingredient has no significant calories (spices, herbs, water), still include it but with 0 values. Round all numbers to nearest whole number.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const raw = data.content?.map(c => c.text || '').join('') || '';
+
+    // Strip any accidental markdown fences
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(cleaned);
+
+    renderRecipeResult(result, input, portions);
+
+  } catch (err) {
+    resultArea.innerHTML = `<div class="recipe-result-card" style="padding:20px;">
+      <div style="color:var(--coral);font-size:13px;font-weight:600;margin-bottom:6px;">Analysis failed</div>
+      <div style="color:var(--text3);font-size:12px;">${err.message || 'Could not parse the recipe. Try simplifying the ingredient list.'}</div>
+    </div>`;
+  }
+
+  btn.textContent = 'Analyse recipe';
+  btn.disabled = false;
+}
+
+function renderRecipeResult(r, rawInput, portions) {
+  const resultArea = document.getElementById('recipe-result');
+  const pp = r.per_portion;
+  const confidenceColor = r.confidence === 'high' ? 'var(--accent)' : r.confidence === 'medium' ? 'var(--gold)' : 'var(--coral)';
+
+  const ingrRows = (r.ingredients || []).map(ing => `
+    <div class="recipe-ing-row">
+      <span class="recipe-ing-name">${ing.name} <span style="color:var(--text3);font-size:11px;">${ing.amount}</span></span>
+      <span class="recipe-ing-macros">${ing.calories_total} kcal · ${ing.protein_g}g P · ${ing.carbs_g}g C · ${ing.fat_g}g F</span>
+    </div>`).join('');
+
+  const proteinStatus = pp.protein_g >= 30
+    ? `<span style="color:var(--accent);font-size:11px;font-weight:600;">✓ Good protein</span>`
+    : `<span style="color:var(--gold);font-size:11px;font-weight:600;">↑ Low protein</span>`;
+
+  resultArea.style.display = 'block';
+  resultArea.innerHTML = `
+    <div class="recipe-result-card">
+      <div class="recipe-result-header">
+        <div>
+          <div class="recipe-result-name">${r.name}</div>
+          <div class="recipe-result-meta">${r.total_portions} portions · per portion shown below · ${proteinStatus}</div>
+        </div>
+        <span style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,0.05);color:${confidenceColor};font-weight:600;border:1px solid ${confidenceColor}30;">
+          ${r.confidence} confidence
+        </span>
+      </div>
+
+      <div class="recipe-macro-row">
+        <div class="recipe-macro-chip">
+          <div class="recipe-macro-label">Calories</div>
+          <div class="recipe-macro-val" style="color:var(--accent);">${pp.calories}</div>
+          <div style="font-size:10px;color:var(--text3);">kcal</div>
+        </div>
+        <div class="recipe-macro-chip">
+          <div class="recipe-macro-label">Protein</div>
+          <div class="recipe-macro-val" style="color:var(--coral);">${pp.protein_g}g</div>
+        </div>
+        <div class="recipe-macro-chip">
+          <div class="recipe-macro-label">Carbs</div>
+          <div class="recipe-macro-val" style="color:var(--blue);">${pp.carbs_g}g</div>
+        </div>
+        <div class="recipe-macro-chip">
+          <div class="recipe-macro-label">Fat</div>
+          <div class="recipe-macro-val" style="color:var(--gold);">${pp.fat_g}g</div>
+        </div>
+      </div>
+
+      <div style="padding:8px 16px;border-bottom:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--text3);">Whole dish: <strong style="color:var(--text);">${r.total_dish?.calories || pp.calories * r.total_portions} kcal</strong></span>
+        <span style="font-size:12px;color:var(--text3);">Fibre / portion: <strong style="color:var(--text);">${pp.fibre_g || '—'}g</strong></span>
+        <span style="font-size:12px;color:var(--text3);">Total protein: <strong style="color:var(--text);">${r.total_dish?.protein_g || Math.round(pp.protein_g * r.total_portions)}g</strong></span>
+      </div>
+
+      <div class="recipe-ingredients-table">
+        <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:6px;">Ingredient breakdown (total dish)</div>
+        ${ingrRows}
+      </div>
+
+      ${r.notes ? `<div class="recipe-notes">${r.notes}</div>` : ''}
+
+      <div class="recipe-actions">
+        <button class="btn btn-accent btn-sm" onclick="saveRecipe(${JSON.stringify(r).replace(/"/g, '&quot;')})">Save recipe</button>
+        <button class="btn btn-sm" onclick="logRecipeMeal(${pp.calories}, '${r.name.replace(/'/g,"\\'")}')">Log as meal today</button>
+        <button class="btn btn-sm" onclick="document.getElementById('recipe-result').style.display='none'">Dismiss</button>
+      </div>
+    </div>`;
+}
+
+function saveRecipe(r) {
+  if (typeof r === 'string') {
+    try { r = JSON.parse(r); } catch { return; }
+  }
+  const recipes = loadSavedRecipes();
+  // Avoid exact duplicates by name
+  if (!recipes.find(x => x.name === r.name)) {
+    recipes.unshift({ ...r, savedAt: Date.now() });
+    saveRecipesToStorage(recipes);
+  }
+  renderSavedRecipes();
+  showToast('Recipe saved!');
+}
+
+function deleteRecipe(idx) {
+  const recipes = loadSavedRecipes();
+  recipes.splice(idx, 1);
+  saveRecipesToStorage(recipes);
+  renderSavedRecipes();
+}
+
+function logRecipeMeal(kcal, name) {
+  const logs = loadCalLogs();
+  logs.unshift({
+    id: Date.now(),
+    date: new Date().toISOString().split('T')[0],
+    type: 'meal',
+    label: 'Meal: ' + name,
+    duration: 0,
+    intensity: 1,
+    kcal: -kcal  // negative = intake, not burn
+  });
+  saveCalLogs(logs);
+  showToast('Meal logged: ' + kcal + ' kcal');
+}
+
+function renderSavedRecipes() {
+  const recipes = loadSavedRecipes();
+  const listEl = document.getElementById('saved-recipes-list');
+  const countEl = document.getElementById('saved-count');
+  if (!listEl) return;
+
+  if (countEl) countEl.textContent = recipes.length + ' saved';
+
+  if (recipes.length === 0) {
+    listEl.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:12px 0;">No saved recipes yet. Analyse a recipe above and hit "Save recipe".</div>';
+    return;
+  }
+
+  listEl.innerHTML = recipes.map((r, i) => {
+    const pp = r.per_portion;
+    return `<div class="saved-recipe-card">
+      <div class="saved-recipe-header">
+        <span class="saved-recipe-name">${r.name}</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="saved-recipe-kcal">${pp.calories} kcal</span>
+          <button class="cal-del" onclick="event.stopPropagation();deleteRecipe(${i})">×</button>
+        </div>
+      </div>
+      <div class="saved-recipe-meta">${r.total_portions} portions · per portion</div>
+      <div class="saved-recipe-macros">P: ${pp.protein_g}g &nbsp;·&nbsp; C: ${pp.carbs_g}g &nbsp;·&nbsp; F: ${pp.fat_g}g &nbsp;·&nbsp; Fibre: ${pp.fibre_g||'—'}g</div>
+    </div>`;
+  }).join('');
+}
+
+
+
+const NUTRITION_SECTIONS = [
+  {
+    title: 'Your daily targets', tag: 'Foundations', tagColor: '#4ade80', tagBg: 'rgba(74,222,128,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px;">
+        Based on your stats (79.5 kg, 180 cm, active male, lean gain goal), your personalised daily targets are calculated using the Mifflin-St Jeor equation × activity factor 1.55 + ~200 kcal surplus for lean building.
+      </div>
+      <div class="macro-bar">
+        <div class="macro-chip"><div class="macro-chip-label">Calories</div><div class="macro-chip-val" style="color:var(--accent);">2,650–2,850</div></div>
+        <div class="macro-chip"><div class="macro-chip-label">Protein</div><div class="macro-chip-val" style="color:var(--coral);">159–175 g</div></div>
+        <div class="macro-chip"><div class="macro-chip-label">Carbs</div><div class="macro-chip-val" style="color:var(--blue);">290–340 g</div></div>
+        <div class="macro-chip"><div class="macro-chip-label">Fat</div><div class="macro-chip-val" style="color:var(--gold);">65–80 g</div></div>
+      </div>
+      <div class="tip-box">
+        <p>Protein is non-negotiable — 2.0–2.2 g/kg (159–175 g) is the evidence-based range for maximising muscle retention and growth while in a slight surplus. Hit protein first, then fill calories with carbs and fat.</p>
+      </div>`
+  },
+  {
+    title: 'Meal timing & workout nutrition', tag: 'Timing', tagColor: '#60a5fa', tagBg: 'rgba(96,165,250,0.12)',
+    content: `
+      <div class="meal-card">
+        <div class="meal-name">Pre-workout (1.5–2 hrs before)</div>
+        <div class="meal-desc">Mixed meal with moderate carbs + protein. Avoid high fat or high fibre within 90 min of training — slows digestion and can cause discomfort.</div>
+        <div class="meal-macros">Target: ~40–60g carbs · 25–30g protein · low fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Intra-workout (sessions over 75 min)</div>
+        <div class="meal-desc">Not always necessary, but for longer sessions — a banana or 500ml isotonic drink helps maintain performance in the final third of the session.</div>
+        <div class="meal-macros">Optional: 30–40g fast carbs · electrolytes</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Post-workout (within 2 hrs)</div>
+        <div class="meal-desc">The "anabolic window" is wider than previously thought — within 2 hours is fine. Focus on protein + carbs to stimulate muscle protein synthesis and replenish glycogen.</div>
+        <div class="meal-macros">Target: 30–40g protein · 50–70g carbs</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">On golf days (walking 18 holes)</div>
+        <div class="meal-desc">Walking 18 holes burns ~1,400–1,800 kcal over 4–5 hrs. Eat a bigger breakfast, carry snacks (banana, rice cakes, nuts), and hydrate consistently — dehydration of 2% impairs concentration and decision-making significantly.</div>
+        <div class="meal-macros">Add 400–600 kcal to your daily target · hydrate with 500ml/hr</div>
+      </div>`
+  },
+  {
+    title: 'Protein sources', tag: 'Protein', tagColor: '#fb7185', tagBg: 'rgba(251,113,133,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Aim to spread protein across 4–5 meals/snacks. Each serving should be 30–40g to maximally stimulate muscle protein synthesis (Witard et al., 2014).</div>
+      <div class="food-item"><span class="food-name">Chicken breast / thigh</span><span class="food-amount">150g = ~45g protein</span></div>
+      <div class="food-item"><span class="food-name">Salmon / trout</span><span class="food-amount">150g = ~35g protein + omega-3</span></div>
+      <div class="food-item"><span class="food-name">Eggs (whole)</span><span class="food-amount">3 eggs = ~18g protein</span></div>
+      <div class="food-item"><span class="food-name">Greek yoghurt (0% fat)</span><span class="food-amount">200g = ~20g protein</span></div>
+      <div class="food-item"><span class="food-name">Cottage cheese</span><span class="food-amount">200g = ~24g protein · casein (good before bed)</span></div>
+      <div class="food-item"><span class="food-name">Whey protein shake</span><span class="food-amount">1 scoop = ~25g protein · fast absorbing</span></div>
+      <div class="food-item"><span class="food-name">Lean beef / bison</span><span class="food-amount">150g = ~38g protein + creatine</span></div>
+      <div class="food-item"><span class="food-name">Lentils / chickpeas</span><span class="food-amount">200g cooked = ~18g protein + fibre</span></div>
+      <div class="food-item"><span class="food-name">Quark</span><span class="food-amount">200g = ~23g protein · easy to add to meals</span></div>
+      <div class="tip-box"><p>Leucine is the key amino acid that triggers muscle protein synthesis — animal proteins are richest in it. If following a plant-based diet, combine sources (e.g. rice + legumes) and consider leucine-rich protein powders.</p></div>`
+  },
+  {
+    title: 'Carbohydrates — fuelling performance', tag: 'Carbs', tagColor: '#60a5fa', tagBg: 'rgba(96,165,250,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Carbs are your primary fuel for explosive training and golf. Don't fear them — the goal is choosing quality sources and timing them around training.</div>
+      <div class="food-item"><span class="food-name">Oats / porridge</span><span class="food-amount">80g dry = ~55g carbs · slow release</span></div>
+      <div class="food-item"><span class="food-name">White / brown rice</span><span class="food-amount">200g cooked = ~45g carbs · easy to digest pre-workout</span></div>
+      <div class="food-item"><span class="food-name">Sweet potato</span><span class="food-amount">200g = ~38g carbs + beta-carotene</span></div>
+      <div class="food-item"><span class="food-name">Sourdough / wholegrain bread</span><span class="food-amount">2 slices = ~30g carbs</span></div>
+      <div class="food-item"><span class="food-name">Banana</span><span class="food-amount">1 medium = ~27g carbs · ideal pre/intra workout</span></div>
+      <div class="food-item"><span class="food-name">Pasta (wholegrain)</span><span class="food-amount">80g dry = ~60g carbs</span></div>
+      <div class="food-item"><span class="food-name">Berries (all types)</span><span class="food-amount">150g = ~15g carbs + antioxidants</span></div>
+      <div class="food-item"><span class="food-name">Rice cakes</span><span class="food-amount">3 cakes = ~20g carbs · good golf bag snack</span></div>
+      <div class="tip-box"><p>On rest days reduce carbs by 50–80g and replace with extra vegetables and healthy fats. On heavy training days and golf days, increase carbs by 50–80g.</p></div>`
+  },
+  {
+    title: 'Fats — hormones, joints & recovery', tag: 'Fats', tagColor: '#f5c842', tagBg: 'rgba(245,200,66,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Healthy fats support testosterone production, joint lubrication (critical for your knees and wrists), and reduce inflammation from training.</div>
+      <div class="food-item"><span class="food-name">Olive oil (extra virgin)</span><span class="food-amount">1 tbsp = 14g fat · anti-inflammatory</span></div>
+      <div class="food-item"><span class="food-name">Avocado</span><span class="food-amount">½ = ~15g fat · monounsaturated</span></div>
+      <div class="food-item"><span class="food-name">Salmon / mackerel / sardines</span><span class="food-amount">3–4× per week · omega-3 EPA/DHA</span></div>
+      <div class="food-item"><span class="food-name">Mixed nuts (unsalted)</span><span class="food-amount">30g = ~15g fat · great golf bag snack</span></div>
+      <div class="food-item"><span class="food-name">Nut butter (natural)</span><span class="food-amount">2 tbsp = ~16g fat</span></div>
+      <div class="food-item"><span class="food-name">Eggs (yolk)</span><span class="food-amount">Rich in fat-soluble vitamins A, D, E, K</span></div>
+      <div class="tip-box"><p>Omega-3 fatty acids (from oily fish or fish oil supplements, 2–3g EPA+DHA daily) have strong evidence for reducing joint inflammation — specifically beneficial for your knee and wrist history.</p></div>`
+  },
+  {
+    title: 'Hydration', tag: 'Hydration', tagColor: '#4ade80', tagBg: 'rgba(74,222,128,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.6;">Dehydration of just 1–2% of body weight impairs strength, power output, and concentration — all critical for both lifting and golf.</div>
+      <div class="food-item"><span class="food-name">Daily baseline</span><span class="food-amount">~3.0–3.5 L water</span></div>
+      <div class="food-item"><span class="food-name">Add per hour of training</span><span class="food-amount">+500–700 ml</span></div>
+      <div class="food-item"><span class="food-name">On golf days (walking)</span><span class="food-amount">+1.0–1.5 L over the round</span></div>
+      <div class="food-item"><span class="food-name">Electrolytes</span><span class="food-amount">Add pinch of sea salt + potassium to water on heavy training days</span></div>
+      <div class="tip-box"><p>A simple hydration check: urine should be pale yellow. Dark yellow = drink more. Clear = you're over-hydrated. Aim for pale straw colour throughout the day.</p></div>`
+  },
+  {
+    title: 'Supplements worth considering', tag: 'Supplements', tagColor: '#a78bfa', tagBg: 'rgba(167,139,250,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Focus on food first. These are the only supplements with strong enough evidence to be worth adding on top of a solid diet:</div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--accent);">Creatine monohydrate — 5g/day</div>
+        <div class="meal-desc">The most extensively researched performance supplement. Increases phosphocreatine stores, improving strength, power output and muscle growth. Particularly relevant for your explosive golf training and heavy lifts. Safe long-term.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--blue);">Fish oil — 2–3g EPA+DHA/day</div>
+        <div class="meal-desc">Strong evidence for reducing joint inflammation. With your ACL history, lumbar disc and wrist history, this is particularly valuable. Take with food to avoid fishy reflux.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--gold);">Vitamin D3 — 2,000–4,000 IU/day</div>
+        <div class="meal-desc">Essential for bone health, testosterone and immune function. Most people in northern climates (Sweden!) are deficient, especially in winter/spring. Take with K2 for absorption.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--coral);">Magnesium glycinate — 300–400mg before bed</div>
+        <div class="meal-desc">Supports sleep quality, muscle relaxation and reduces cramps. Often depleted in athletes. The glycinate form has minimal GI side effects vs. magnesium oxide.</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name" style="color:var(--text2);">Whey / plant protein powder — as needed</div>
+        <div class="meal-desc">A convenient tool if you're struggling to hit your protein targets from food alone. Not a replacement for real meals — use to top up if you're 30–40g short at end of day.</div>
+      </div>`
+  },
+  {
+    title: 'Sample day of eating', tag: 'Meal plan', tagColor: '#4ade80', tagBg: 'rgba(74,222,128,0.12)',
+    content: `
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6;">A sample training day at ~2,750 kcal, hitting all macro targets. Adjust portions up/down to meet your daily goal.</div>
+      <div class="meal-card">
+        <div class="meal-name">Breakfast — ~600 kcal</div>
+        <div class="meal-desc">3 scrambled eggs + 80g oats with berries and honey + 200ml whole milk coffee</div>
+        <div class="meal-macros">~42g protein · 70g carbs · 18g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Pre-workout snack — ~300 kcal</div>
+        <div class="meal-desc">200g Greek yoghurt (0%) + 1 banana + 5g creatine</div>
+        <div class="meal-macros">~22g protein · 40g carbs · 1g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Post-workout lunch — ~700 kcal</div>
+        <div class="meal-desc">150g chicken breast + 200g cooked rice + large mixed salad + 1 tbsp olive oil dressing</div>
+        <div class="meal-macros">~52g protein · 55g carbs · 18g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Afternoon snack — ~300 kcal</div>
+        <div class="meal-desc">30g mixed nuts + 200g cottage cheese</div>
+        <div class="meal-macros">~28g protein · 8g carbs · 20g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Dinner — ~750 kcal</div>
+        <div class="meal-desc">150g salmon fillet + 200g sweet potato + steamed broccoli + 1 tsp olive oil</div>
+        <div class="meal-macros">~42g protein · 45g carbs · 22g fat</div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-name">Evening (optional) — ~100 kcal</div>
+        <div class="meal-desc">150g cottage cheese or quark before bed — slow-digesting casein protein supports overnight muscle repair</div>
+        <div class="meal-macros">~18g protein · 5g carbs · 1g fat</div>
+      </div>
+      <div style="margin-top:8px;padding:10px 0;border-top:1px solid var(--border);font-size:12px;color:var(--text3);">
+        Day total: ~2,750 kcal · ~204g protein · ~223g carbs · ~80g fat
+      </div>`
+  }
+];
+
+function renderNutrition() {
+  const container = document.getElementById('nutrition-sections');
+  container.innerHTML = NUTRITION_SECTIONS.map((s, i) => `
+    <div class="nutr-section" id="nutr-${i}">
+      <div class="nutr-header" onclick="toggleNutr(${i})">
+        <span class="nutr-title">${s.title}</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+          <span class="nutr-section-tag" style="background:${s.tagBg};color:${s.tagColor};">${s.tag}</span>
+          <span class="nutr-chevron">▼</span>
+        </div>
+      </div>
+      <div class="nutr-body">${s.content}</div>
+    </div>`).join('');
+}
+
+function toggleNutr(i) {
+  document.getElementById('nutr-' + i).classList.toggle('open');
+}
+
+document.getElementById('session-date').value = new Date().toISOString().split('T')[0];
+renderSchedule();
+renderLibrary();
+renderPrinciples();
+renderNutrition();
+renderSavedRecipes();
+
+</script>
+</body>
+</html>
